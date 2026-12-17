@@ -1,4 +1,4 @@
-# Mendix implementation of [Sentry](https://sentry.io) (version 2.0)
+# Mendix implementation of [Sentry](https://sentry.io) (version 2.0.1)
 
 ## Implemented parts of the platform
  - Mendix Native client and Web/Desktop (using @sentry/browser 7.52.0 and @sentry/react-native 5.5.0)
@@ -99,6 +99,12 @@ It solved the issue described at https://github.com/getsentry/sentry-react-nativ
 
 
 # Upgrade instructions
+
+## From 2.0.0 to 2.0.1
+Security patch: `gson` 2.8.5 (**CVE-2022-25647**, denial of service on deserialization) is replaced by gson 2.15.0. No model changes apart from the dependencies.
+- **Java dependencies are now managed by Mendix**: the module declares `io.sentry:sentry:4.3.0` (with its gson 2.8.5 excluded) and `com.google.code.gson:gson:2.15.0` in its module settings (*Java Dependencies*). Studio Pro resolves them into `vendorlib/`, which you commit like the rest of the app. Resolving needs access to Maven Central or to the Maven repository configured in Studio Pro's preferences; the module package also contains the resolved jars.
+- **After importing, delete the old jars from `userlib`**: `sentry-4.3.0.jar`, `gson-2.8.5.jar` and their `.RequiredLib.Sentry` files. Importing the module doesn't remove them and the build doesn't complain. The Mendix runtime loads only the newest version of a jar (it logs "Evicted …"), but `gson-2.8.5.jar` stays in your project and deployment package, where dependency scanners keep reporting the CVE.
+- Known, not fixed in 2.0.x: `@sentry/browser` 7.52.0 is affected by advisory GHSA-593m-55hh-j8gv (prototype pollution gadget; only exploitable together with a prototype pollution bug elsewhere in the app). Fixed in module 3.0.0 (SDK 10).
 
 ## From 1.x to 2.0.0
 - Requires Mendix 10.24 or newer, **Atlas Core** (Atlas 3) and **Data Widgets** (the Administration snippet uses Combo box and Data grid 2). Works with the React client.

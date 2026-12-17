@@ -1,0 +1,18 @@
+mdl 1;
+-- Java dependencies managed by Mendix (module settings) instead of jars in userlib.
+-- Sentry Java SDK 4.3.0 declares gson 2.8.5 (CVE-2022-25647) as a runtime dependency: exclude it and declare a fixed gson.
+ALTER MODULE Sentry
+  ADD JAR DEPENDENCY IF NOT EXISTS (
+    group    = 'io.sentry',
+    artifact = 'sentry',
+    version  = '4.3.0',
+    included = true,
+  );
+ALTER MODULE Sentry SET JAR DEPENDENCY 'io.sentry:sentry' ADD EXCLUSION 'com.google.code.gson:gson';
+ALTER MODULE Sentry
+  ADD JAR DEPENDENCY IF NOT EXISTS (
+    group    = 'com.google.code.gson',
+    artifact = 'gson',
+    version  = '2.15.0',
+    included = true,
+  );

@@ -1,0 +1,10 @@
+mdl 1;
+-- Patch release 2.0.1: gson 2.8.5 (CVE-2022-25647) replaced by gson 2.15.0 in userlib; no model changes.
+ALTER MODULE Sentry SET (Version: '2.0.1');
+
+-- The empty folder "__Version x" shows the module version in the App Explorer. MDL can't create an empty folder or
+-- rename one: MOVE creates the folder as a side effect, the document goes back, then the old folder is dropped.
+MOVE SNIPPET Sentry.Administration TO FOLDER '__Version 2.0.1';
+MOVE SNIPPET Sentry.Administration TO FOLDER '_USE_ME';
+DROP FOLDER '__Version 1.4' IN Sentry;
+DROP FOLDER '_USE_ME/Client/Performance' IN Sentry;

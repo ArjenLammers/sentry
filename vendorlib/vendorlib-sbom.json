@@ -1,0 +1,206 @@
+{
+  "bomFormat" : "CycloneDX",
+  "specVersion" : "1.4",
+  "version" : 1,
+  "metadata" : {
+    "tools" : [
+      {
+        "vendor" : "CycloneDX",
+        "name" : "cyclonedx-gradle-plugin",
+        "version" : "1.10.0"
+      }
+    ],
+    "component" : {
+      "type" : "application",
+      "bom-ref" : "pkg:maven/com.mendix/temp@1.0.0?type=jar",
+      "group" : "com.mendix",
+      "name" : "temp",
+      "version" : "1.0.0",
+      "purl" : "pkg:maven/com.mendix/temp@1.0.0?type=jar"
+    }
+  },
+  "components" : [
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/com.google.code.gson/gson@2.15.0?type=jar",
+      "group" : "com.google.code.gson",
+      "name" : "gson",
+      "version" : "2.15.0",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "4e7fd0c4d1b60fa0997ad421ea23f946"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "3c8f3903bd90f774de74f126be756bbc1408abcb"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "96d3dd843dc2911de01cdabcd50064cb9e860353102a0a78c96fd833d396fc7d"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "63132e39102cd80877a6b61f84d74a39f480ba12db1f1ace86ab8a8b0f98ce26dd43b0830f40496f32700df0156ba3dfe4af4df1565726350107140305287c07"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "122d53a04f3b8622d473109161a2a17217fdf3e53d94a3faa63e68a0277e181fdbce7b89ab1229cb010cbe809b0ac7da"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "f7d22b38b084a4874b9caa6f3f2ae9975cc9c28a83e5a9de1d24ff0c1ac589c05fecc39a2081683d267a8203c6f1dd30"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "570f9a3aa28e8f1837706c999216cecb43d9665b97e356c70f5d10c6ac7ae416"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "e7835b1e85abbc1d2fa3a94602df39a0558cd36b6708378e448cb62dd93d22e11a5a24a7025d161c0367e54bbd2542ccdc41d9ad607c499011596e74d29d0c2c"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0",
+            "url" : "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/com.google.code.gson/gson@2.15.0?type=jar",
+      "modified" : false
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/com.google.errorprone/error_prone_annotations@2.50.0?type=jar",
+      "group" : "com.google.errorprone",
+      "name" : "error_prone_annotations",
+      "version" : "2.50.0",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "1ded1848cfd4f5167e00824faf9c4d3b"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "74ba43e49ab1184d41634af2ef0047e82c4064b0"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "f867b1a1fbc057fcfc37c2fa86082f5965ad6a1c45373eac6cfa6ec058cedbf7b348ab4f3d4fea2d4d105ecc401c14f24d9b16f344507e126a221d50532cb8b2"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "2986b161379c30e9805f3bcff197d7861b8c0690a021e2d7464707e57028b1953d24eefd1a36722f3c04665190b3cb48"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "597fe452ff7e21149da3c537b61d8e1b17df792f67bcd80fbccd6647acca571a94fa8bbcf4840826a37814bb2ef0249a"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "5447d9786f79d7dc20e8f75ac93f3a05181f3707faf6e91696dd326cdd5f5754"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "b51065218c88f5ce0b94e6607dee42d6c01aeb69a87b6e1c656dd406f2196cc999150ce87f56fbeeecbed7e1e354ed285589fa560012e9fb5858a97dc17d2129"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/com.google.errorprone/error_prone_annotations@2.50.0?type=jar",
+      "modified" : false
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/io.sentry/sentry@4.3.0?type=jar",
+      "group" : "io.sentry",
+      "name" : "sentry",
+      "version" : "4.3.0",
+      "description" : "SDK for sentry.io",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "a0975dea025ac7e40c06041b45cab07f"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "555efd171932e4f96c843d59e93b44dad95ff653"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "6cfc47563e22c4ef314b543212c117a2ca67ff3d3d4617ce4faf6f6f33add55b"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "95f0e3d71019c533f2baaa2aea2a349532213a86153eedec5ba5ccfd4691a73bacd674f80f4bd4777d57c55068e2a8763bcfeee0352b2065fb17607e7f7c5907"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "b6addf1c994dd389ae1dd76c37eae4d5f6fd16cf850046d3f69df074ca301c5e13afab9a1a27e814619128efe53ec36d"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "92cb8f342816e2645bdffae95dec071fea2972db045b94cd30fb9a4016a0131baf7adb654ab5992ac276c2b86509b0fd"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "32b5cbbfc7f58e254347c384321165500594ed0a9a7bc82e174c53c51ff3f35e"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "ba6c0b3240802c13f1ac7484e03f72e1985e41c33787cba579b10093fd918ead0935c987702f779cfd26d2d60b7a7b4551e210d5ac5136d5e2bc760b6ccaedfd"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "MIT",
+            "url" : "https://opensource.org/license/mit/"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/io.sentry/sentry@4.3.0?type=jar",
+      "modified" : false,
+      "externalReferences" : [
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/getsentry/sentry-java/tree/main"
+        }
+      ]
+    }
+  ],
+  "dependencies" : [
+    {
+      "ref" : "pkg:maven/com.google.code.gson/gson@2.15.0?type=jar",
+      "dependsOn" : [
+        "pkg:maven/com.google.errorprone/error_prone_annotations@2.50.0?type=jar"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/com.google.errorprone/error_prone_annotations@2.50.0?type=jar",
+      "dependsOn" : [ ]
+    },
+    {
+      "ref" : "pkg:maven/com.mendix/temp@1.0.0?type=jar",
+      "dependsOn" : [
+        "pkg:maven/com.google.code.gson/gson@2.15.0?type=jar",
+        "pkg:maven/io.sentry/sentry@4.3.0?type=jar"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/io.sentry/sentry@4.3.0?type=jar",
+      "dependsOn" : [ ]
+    }
+  ]
+}
