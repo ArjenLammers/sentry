@@ -1,0 +1,94 @@
+{
+  "bomFormat" : "CycloneDX",
+  "specVersion" : "1.4",
+  "version" : 1,
+  "metadata" : {
+    "tools" : [
+      {
+        "vendor" : "CycloneDX",
+        "name" : "cyclonedx-gradle-plugin",
+        "version" : "1.10.0"
+      }
+    ],
+    "component" : {
+      "type" : "application",
+      "bom-ref" : "pkg:maven/com.mendix/temp@1.0.0?type=jar",
+      "group" : "com.mendix",
+      "name" : "temp",
+      "version" : "1.0.0",
+      "purl" : "pkg:maven/com.mendix/temp@1.0.0?type=jar"
+    }
+  },
+  "components" : [
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/io.sentry/sentry@8.69.0?type=jar",
+      "group" : "io.sentry",
+      "name" : "sentry",
+      "version" : "8.69.0",
+      "description" : "SDK for sentry.io",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "0849af1ecd1a4e57d226ba95d39331d1"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "f8114668b6c9e193f15a0ee2dad58f028ef4a0fc"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "6dccd17074bdf6d630186b28ce0dcd79ceb34a64ca3ceeed85b9b68b0dc9e29c"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "9fcea936351c5224c5d3c4c03b9c33b97c20be02aae2424183c16f72cb70f02984cac31adbc60c4e4f14f1b02268c82938b49d4ad6c4f1af5fd9d3c73353a605"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "923152253e24744ae80d4bf1fd2f983ee2370abcbc08cc812649eca3bf084585231e3747e1da208c3351bb0885c0f543"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "a9e804edc50f3dfeeb0c08dc8d0b72012db2fb2e0ca26ea15bc102cfd3fb7e225f63cea740372b32d3788c0b5ff61867"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "81b64752e1d3ac428b62ddcc695d96370299ecb3604ca147b4f7a3c98b886712"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "3eb214c586a6eb9966c64d2749097e9854b5342a39c997fa6436883727d8b31af3b6b7bd42e6f11dbd4c0338995a64bdc868ab9bd37d8e9648cde9a9a3d0d55f"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "MIT",
+            "url" : "https://opensource.org/license/mit/"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/io.sentry/sentry@8.69.0?type=jar",
+      "modified" : false,
+      "externalReferences" : [
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/getsentry/sentry-java"
+        }
+      ]
+    }
+  ],
+  "dependencies" : [
+    {
+      "ref" : "pkg:maven/com.mendix/temp@1.0.0?type=jar",
+      "dependsOn" : [
+        "pkg:maven/io.sentry/sentry@8.69.0?type=jar"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/io.sentry/sentry@8.69.0?type=jar",
+      "dependsOn" : [ ]
+    }
+  ]
+}

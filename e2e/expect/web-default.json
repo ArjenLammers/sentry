@@ -1,0 +1,105 @@
+{
+ "description": "Web + runtime run, all thresholds WARNING (the default). Nanoflow logs reach the runtime only in developer mode.",
+ "present": [
+  {
+   "project": "mendix-runtime",
+   "logger": "Test",
+   "message": "Warning",
+   "level": "warning"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Test",
+   "message": "Error",
+   "level": "error"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Test",
+   "message": "Critical",
+   "level": "fatal"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Client_Nanoflow",
+   "message": "Warnink",
+   "level": "warning"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Client_Nanoflow",
+   "message": "Erroah",
+   "level": "error"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Client_Nanoflow",
+   "message": "Crietiecal",
+   "level": "fatal"
+  },
+  {
+   "project": "mendix-web",
+   "message": "JS warning",
+   "level": "warning"
+  },
+  {
+   "project": "mendix-web",
+   "message": "JS error",
+   "level": "error"
+  },
+  {
+   "project": "mendix-web",
+   "message": "JS critical",
+   "level": "fatal"
+  },
+  {
+   "project": "mendix-web",
+   "message": "E2E captured message",
+   "level": "warning"
+  }
+ ],
+ "absent": [
+  {
+   "project": "mendix-runtime",
+   "logger": "Test",
+   "message": "Trace"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Test",
+   "message": "Debug"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Test",
+   "message": "Info"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Client_Nanoflow",
+   "message": "Trees"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Client_Nanoflow",
+   "message": "Diebuk"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Client_Nanoflow",
+   "message": "Info"
+  },
+  {
+   "project": "mendix-web",
+   "message": "JS trace"
+  },
+  {
+   "project": "mendix-web",
+   "message": "JS debug"
+  },
+  {
+   "project": "mendix-web",
+   "message": "JS info"
+  }
+ ]
+}

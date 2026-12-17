@@ -95,7 +95,10 @@ function initializeSentry(nativeConfiguration) {
 
     let sentryConfig = {
         dsn: nativeConfiguration.get("DSN"),
-        defaultIntegrations: false
+        defaultIntegrations: false,
+        // The React Native SDK attaches a (synthetic) stack trace to messages by default; Sentry then titles and
+        // groups log messages by the minified top frame instead of the message. Can be enabled in Configuration.
+        attachStacktrace: false
     };
 
     window.MENDIXLOGLEVEL = nativeConfiguration.get("LogLevel");
@@ -111,6 +114,14 @@ function initializeSentry(nativeConfiguration) {
             ...JSON.parse(additionalConfig)
         };
     }
+    // Performance monitoring was removed in 2.0.0, and since SDK 8 `integrations` must be functions, which JSON
+    // can't express: drop such options from older configurations.
+    ["tracesSampleRate", "tracesSampler", "enableTracing", "profilesSampleRate", "integrations"].forEach(key => {
+        if (key in sentryConfig) {
+            console.warn("[Sentry] Ignoring unsupported configuration option: " + key);
+            delete sentryConfig[key];
+        }
+    });
 
     console.info("[Sentry] Initializing using configuration: ", sentryConfig);
    
@@ -142,11 +153,14 @@ function initializeSentry(nativeConfiguration) {
 
     addLogListener(logListener);
     
-    mx._onError = mx.onError;
-    mx.onError = function(e) {
-        SentryAPI.captureException(e, true);
-        console.info("[Sentry] Exception catched!");
-        mx._onError(e);
+    if (typeof mx.onError === "function" && !mx.onError.sentryWrapped) {
+        const originalOnError = mx.onError;
+        mx.onError = function(e) {
+            SentryAPI.captureException(e);
+            console.info("[Sentry] Exception catched!");
+            return originalOnError.apply(this, arguments);
+        };
+        mx.onError.sentryWrapped = true;
     }
     console.info("[Sentry] Initialized..");
     

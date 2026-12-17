@@ -1,0 +1,33 @@
+mdl 1;
+-- Test harness: log-level coverage.
+-- In the React client nanoflow LOG activities don't pass through mx.logger, so the web redirection of client logs
+-- (InitWebSentryAPI forward()) is only reachable from code that logs via mx.logger: JavaScript actions and widgets.
+-- This action logs through mx.logger, like such code does.
+
+CREATE OR MODIFY JAVASCRIPT ACTION MyFirstModule.LogViaMxLogger FOLDER 'Web/ClientTests'(level: String NOT NULL, message: String NOT NULL)
+  RETURNS Void AS $ReturnValueName
+  PLATFORM Web
+AS $$
+	// level: trace, debug, info, warn, error or critical (the methods of mx.logger)
+	if (typeof mx.logger[level] !== "function") throw new Error("mx.logger has no method " + level);
+	mx.logger[level](message);
+$$;
+
+CREATE OR MODIFY NANOFLOW MyFirstModule.IVK_LogViaMxLogger ()
+FOLDER 'Web/ClientTests'
+BEGIN
+  CALL JAVASCRIPT ACTION MyFirstModule.LogViaMxLogger(level = 'trace', message = 'JS trace');
+  CALL JAVASCRIPT ACTION MyFirstModule.LogViaMxLogger(level = 'debug', message = 'JS debug');
+  CALL JAVASCRIPT ACTION MyFirstModule.LogViaMxLogger(level = 'info', message = 'JS info');
+  CALL JAVASCRIPT ACTION MyFirstModule.LogViaMxLogger(level = 'warn', message = 'JS warning');
+  CALL JAVASCRIPT ACTION MyFirstModule.LogViaMxLogger(level = 'error', message = 'JS error');
+  CALL JAVASCRIPT ACTION MyFirstModule.LogViaMxLogger(level = 'critical', message = 'JS critical');
+  RETURN;
+END;
+GRANT EXECUTE ON NANOFLOW MyFirstModule.IVK_LogViaMxLogger TO MyFirstModule.Administrator, MyFirstModule.User;
+
+ALTER PAGE MyFirstModule.Home_Web {
+  INSERT AFTER btnCaptureMessage {
+    ACTIONBUTTON btnMxLoggerLogs (Caption: 'Log via mx.logger', Action: CALL NANOFLOW MyFirstModule.IVK_LogViaMxLogger)
+  };
+};

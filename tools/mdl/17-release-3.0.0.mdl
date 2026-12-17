@@ -1,0 +1,7 @@
+mdl 1;
+-- Release 3.0.0 (run in Phase 9): module version and the "__Version x" folder that shows it in the App Explorer.
+-- MDL can't create an empty folder or rename one: MOVE creates the folder, the document goes back, the old one is dropped.
+ALTER MODULE Sentry SET (Version: '3.0.0');
+MOVE SNIPPET Sentry.Administration TO FOLDER '__Version 3.0.0';
+MOVE SNIPPET Sentry.Administration TO FOLDER '_USE_ME';
+DROP FOLDER '__Version 1.4' IN Sentry;

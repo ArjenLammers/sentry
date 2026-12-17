@@ -1,0 +1,41 @@
+{
+ "description": "Native run, threshold TRACE.",
+ "present": [
+  {
+   "project": "mendix-native",
+   "message": "Trees",
+   "level": "debug"
+  },
+  {
+   "project": "mendix-native",
+   "message": "Diebuk",
+   "level": "debug"
+  },
+  {
+   "project": "mendix-native",
+   "message": "Info",
+   "level": "info"
+  },
+  {
+   "project": "mendix-native",
+   "message": "Warnink",
+   "level": "warning"
+  },
+  {
+   "project": "mendix-native",
+   "message": "Erroah",
+   "level": "error"
+  },
+  {
+   "project": "mendix-native",
+   "message": "Crietiecal",
+   "level": "fatal"
+  },
+  {
+   "project": "mendix-native",
+   "message": "E2E captured message",
+   "level": "warning"
+  }
+ ],
+ "absent": []
+}

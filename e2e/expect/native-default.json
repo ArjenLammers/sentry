@@ -1,0 +1,39 @@
+{
+ "description": "Native run, threshold WARNING (the default).",
+ "present": [
+  {
+   "project": "mendix-native",
+   "message": "Warnink",
+   "level": "warning"
+  },
+  {
+   "project": "mendix-native",
+   "message": "Erroah",
+   "level": "error"
+  },
+  {
+   "project": "mendix-native",
+   "message": "Crietiecal",
+   "level": "fatal"
+  },
+  {
+   "project": "mendix-native",
+   "message": "E2E captured message",
+   "level": "warning"
+  }
+ ],
+ "absent": [
+  {
+   "project": "mendix-native",
+   "message": "Trees"
+  },
+  {
+   "project": "mendix-native",
+   "message": "Diebuk"
+  },
+  {
+   "project": "mendix-native",
+   "message": "Info"
+  }
+ ]
+}

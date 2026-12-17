@@ -1,0 +1,113 @@
+{
+ "description": "Web + runtime run: web threshold TRACE; runtime threshold INFO with log nodes Test and Client_Nanoflow raised to TRACE (mxcli log set).",
+ "present": [
+  {
+   "project": "mendix-runtime",
+   "logger": "Test",
+   "message": "Trace",
+   "level": "debug"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Test",
+   "message": "Debug",
+   "level": "debug"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Test",
+   "message": "Info",
+   "level": "info"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Test",
+   "message": "Warning",
+   "level": "warning"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Test",
+   "message": "Error",
+   "level": "error"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Test",
+   "message": "Critical",
+   "level": "fatal"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Client_Nanoflow",
+   "message": "Trees",
+   "level": "debug"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Client_Nanoflow",
+   "message": "Diebuk",
+   "level": "debug"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Client_Nanoflow",
+   "message": "Info",
+   "level": "info"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Client_Nanoflow",
+   "message": "Warnink",
+   "level": "warning"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Client_Nanoflow",
+   "message": "Erroah",
+   "level": "error"
+  },
+  {
+   "project": "mendix-runtime",
+   "logger": "Client_Nanoflow",
+   "message": "Crietiecal",
+   "level": "fatal"
+  },
+  {
+   "project": "mendix-web",
+   "message": "JS trace",
+   "level": "debug"
+  },
+  {
+   "project": "mendix-web",
+   "message": "JS debug",
+   "level": "debug"
+  },
+  {
+   "project": "mendix-web",
+   "message": "JS info",
+   "level": "info"
+  },
+  {
+   "project": "mendix-web",
+   "message": "JS warning",
+   "level": "warning"
+  },
+  {
+   "project": "mendix-web",
+   "message": "JS error",
+   "level": "error"
+  },
+  {
+   "project": "mendix-web",
+   "message": "JS critical",
+   "level": "fatal"
+  },
+  {
+   "project": "mendix-web",
+   "message": "E2E captured message",
+   "level": "warning"
+  }
+ ],
+ "absent": []
+}

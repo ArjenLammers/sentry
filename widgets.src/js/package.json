@@ -1,7 +1,7 @@
 {
   "name": "sentry",
   "widgetName": "Sentry",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Sentry",
   "copyright": "2020 Mendix Technology BV",
   "author": "Arjen Lammers",
@@ -25,7 +25,7 @@
   },
   "dependencies": {
     "@mendix/pluggable-widgets-tools": "10.24.1",
-    "@sentry/react-native": "5.5.0",
+    "@sentry/react-native": "8.39.0",
     "promise": "^8.3.0"
   },
   "resolutions": {

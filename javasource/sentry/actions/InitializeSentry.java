@@ -67,13 +67,13 @@ public class InitializeSentry extends UserAction<java.lang.Void>
 				options.setSampleRate(config.getSampleRate().doubleValue());
 			}
 			
+			// Default tags on the options apply to every event. Sentry.setTag only sets them on the
+			// calling thread's scope, and log messages arrive on other threads.
+			if (System.getenv("CF_INSTANCE_INDEX") != null) {
+				options.setTag("instance", System.getenv("CF_INSTANCE_INDEX"));
+			}
+			options.setTag("runtime.version", Core.getRuntimeVersion());
 		});
-		
-		if (System.getenv("CF_INSTANCE_INDEX") != null) {
-			Sentry.setTag("instance", System.getenv("CF_INSTANCE_INDEX"));
-		}
-		
-		Sentry.setTag("runtime.version", Core.getRuntimeVersion());
 		
 		if (config.getRedirectMendixLog()) {
 			MendixLogLevel logLevel = config.getLogLevel();

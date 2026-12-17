@@ -333,13 +333,20 @@ Native run setup: Metro is started like Studio Pro does (`modeler\tools\node\win
 - **A separate, fresh install, not an upgrade** of the 23.5.2 instance. Server upgrades are the customer's responsibility (§2), so we don't test them.
   - Use a separate checkout: `git clone -b 26.11.0 https://github.com/getsentry/self-hosted sentry-26.11`.
   - Set `COMPOSE_PROFILES=errors-only` in `.env` (or `.env.custom`) **before** `./install.sh`.
-  - Use a different `COMPOSE_PROJECT_NAME`, so its volumes don't clash with 23.5.2. Stop 23.5.2 first.
+  - ~~Use a different `COMPOSE_PROJECT_NAME`~~: that doesn't separate the data. Self-hosted uses fixed, global volume names (`sentry-postgres`, `sentry-data`, ...), so a second install on the same Docker daemon would migrate 23.5.2's database. Use a separate WSL2 distro (own Docker daemon) instead. Stop 23.5.2 first.
   - 28 services, 7 GB minimum.
   - Re-create the org, the projects, the DSNs and the auth token.
 - **Compatibility run:** run the §5 suites with **release 2.0.0 (old SDKs)** against 26.11. This answers "current version against the newest server". Record any deviation from the reference.
 - Keep the 23.5.2 checkout and volumes (stopped) for the Phase 8 forward-compatibility probe.
 
 **Exit:** 26.11 is up and the old-SDK results are recorded.
+
+**Phase 6 progress (2026-12-16):**
+- ✅ **Sentry 26.11.0 `errors-only`**: 28 services, about 8 GB RAM in use, in its own WSL2 distro `sentry-test-26` (Docker bridge 10.210.0.1/24, pools 10.211.0.0/16), port **9200**. Scripts in `tools/sentry-local/`: `init-distro.sh`, `docker-pools-26.sh`, `install-26.sh` (refuses to run on a daemon that already has a Sentry install), `up-26.sh`, `start-sentry-26.cmd` / `stop-sentry-26.cmd`. The two instances can't run at the same time on this PC (RAM, and WSL2 distros share one network namespace): `stop-sentry.cmd` before `start-sentry-26.cmd`, and vice versa.
+- First attempt in the 23.5.2 distro (separate `COMPOSE_PROJECT_NAME`) was stopped before its migrations ran, because it picked up 23.5.2's global volumes; the 23.5.2 data is unchanged.
+- Setup: `setup-sentry.sh` with `SENTRY_DIR=~/sentry-26.11 SENTRY_URL=http://localhost:9200` → `~/sentry-26.11-setup.json` (org, 3 projects, DSNs, API token). `setup-sentry.py` needed imports that also work on 24.x+ (`sentry.users.models.user`, ...).
+- 26.x differences found by the e2e scripts, none in the module: the UI login form needs `CSRF_TRUSTED_ORIGINS` (Django 4 origin check; added by `install-26.sh`), and is rendered client-side with an `email` field (`e2e/sentry-evidence.mjs` handles both). The ingestion and the REST API endpoints the scripts use are unchanged.
+- ✅ **Compatibility run, release 2.0.0 code (old SDKs: browser 7.52.0, RN 5.5.0, Java 4.3.0) → 26.11:** web + runtime run `p6-c9a4ed0d`, 12 events; native run `n6-9ffeccde`, 5 events. All screenshots verified. **Same events, levels, tags, users and breadcrumbs as on 23.5.2; no deviations.** Evidence: `docs/e2e-results/phase6-26.11-old-sdks/`.
 
 ### Phase 7: Upgrade the project to the newest Sentry SDKs
 Version choice in §2/§3.3: browser 10.78.x, RN 8.39.0, Java 8.68.0. Without performance, this phase is mostly a dependency bump plus a few API changes.
@@ -364,11 +371,29 @@ Version choice in §2/§3.3: browser 10.78.x, RN 8.39.0, Java 8.68.0. Without pe
 
 **Exit:** everything compiles and builds, and `mx check` shows 0 errors.
 
+**Phase 7 progress (2026-12-16):** ✅ done.
+- Versions: `@sentry/browser` **10.78.0** (matches RN's core; browser 11.27.0 exists but would mean a second `@sentry/core`), `@sentry/react-native` **8.39.0**, Java **8.69.0** (newer than the planned 8.68.0; checksum verified against Maven Central). Java 9 is still alpha.
+- `javascriptsource/sentry/actions/node_modules`: `@sentry/{browser,browser-utils,core,conventions,feedback,react,react-native,replay,replay-canvas}` 10.78.0/8.39.0 plus `promise`. The replay/feedback packages can't be left out: `@sentry/browser` imports them (the bundler drops unused code). Removed: `@sentry/{hub,utils,types,integrations,cli}`, `@sentry-internal`, `localforage`, `hoist-non-react-statics`, `tslib`.
+- Widget 3.0.0: `.npmrc` with `legacy-peer-deps` (the SDK's optional Expo peers conflict with RN 0.77). The widget mpk grows to 24.5 MB, because the widget tools copy the SDK's full dependency tree, including build-time packages (`@sentry/bundler-plugins`, babel, rollup). Metro only bundles reachable code, so the app isn't affected. Trimming is a possible follow-up.
+- Code: `AddBreadcrumb` checks init with `getClient()`; `captureException(e)` without the old boolean; `mx.onError` wrapped once; both inits drop `integrations` and tracing options from the Configuration JSON; native init defaults to `attachStacktrace: false` (see Phase 8).
+- Java: `sentry-8.69.0.jar` replaces `sentry-4.3.0.jar` + `gson-2.8.5.jar`. No API changes needed. Tags `runtime.version`/`instance` moved to `options.setTag`, because in 8.x `Sentry.setTag` only sets the calling thread's scope. The test harness uses `Sentry.getGlobalScope()`.
+- Native Template 14.1.21 with `@sentry/react-native` 8.39.0 (autolinking, no wizard) builds (`assembleDevDebug`, incremental 1.5 min).
+- `mx check`: 0 errors; MxBuild builds.
+
 ### Phase 8: Run the upgraded project against Sentry 26.11 (+ forward-compatibility probe)
 - Full §5 suites for web, runtime and native against the recorder and 26.11. Compare with the reference payloads: same events, levels, tags, breadcrumbs, user.
 - Short probe of the same build against 23.5.2 (stop 26.11, start 23.5.2) to document what still arrives, and so the minimum server for 3.0.0.
 
 **Exit:** all §5 checks pass on 26.11, and the minimum supported server version is documented.
+
+**Phase 8 progress (2026-12-16):** ✅ done.
+- **26.11:** web + runtime `p8-00903581` (12 events), native `n8-1073c692` (5 events), all verified. Same events, levels, tags, user and breadcrumbs as the 2.0.0 reference. Evidence: `docs/e2e-results/phase8-26.11-new-sdks/`.
+- Found and fixed during the runs: (1) the RN SDK's default `attachStacktrace: true` made Sentry title native messages by the minified top frame and group them into one issue; the widget now defaults to `false`, and each message gets its own issue titled by the message (better than 2.0.0). (2) The RN SDK doesn't export `isInitialized`, so the pre-init breadcrumb was lost; fixed with `getClient()`.
+- **Forward-compatibility probe, 23.5.2:** web + runtime `p8b-70caca28` (12 events), native `n8b-8e10f11b` (5 events), all verified, identical to 26.11. Evidence: `docs/e2e-results/phase8-23.5.2-probe-new-sdks/`. The README states 25.11.1 as the supported minimum (SDK support, RN source map upload), and mentions that events also arrived on 23.5.2.
+
+**Log-level coverage (added 2026-12-17, user request):** ✅ all levels tested on both servers with the 3.0.0 code. New harness: JS action `MyFirstModule.LogViaMxLogger` + button *Log via mx.logger* (W10, `tools/mdl/14-log-levels.mdl`). `mendix-web.mjs configure --log-level/--runtime-log-level`. `sentry-evidence.mjs --expect` with [`e2e/expect/`](../e2e/expect/) (present with level / absent). Scenarios: default (WARNING) and levels (web/native TRACE, runtime INFO + nodes `Test`, `Client_Nanoflow` at TRACE). 8 runs, all verified: `docs/e2e-results/phase8-log-levels/`. Findings (documented in the README): the runtime threshold applies to every log node (don't use TRACE/DEBUG globally); web at TRACE adds nothing beyond `mx.logger` messages; native at TRACE adds the client's own sync/database logs. Compatibility matrix: `docs/e2e-results/README.md`.
+
+**Java dependencies and version folder (2026-12-17, user request):** ✅ both 2.0.1 and 3.0.0 now declare their jars as Mendix managed dependencies (module settings → `vendorlib/`, resolved with `mxcli sync-java-deps`; `tools/mdl/16-jar-dependencies*.mdl`) instead of `userlib` + `.RequiredLib.Sentry`. 2.0.1: `io.sentry:sentry:4.3.0` excluding gson + `com.google.code.gson:gson:2.15.0`. 3.0.0: `io.sentry:sentry:8.69.0`. Both verified on 26.11 with clean classpaths. The module's `__Version 1.4` folder had never been updated (2.0.0 shipped with it): fixed in 2.0.1 (`__Version 2.0.1`); for 3.0.0 `tools/mdl/17-release-3.0.0.mdl` sets version and folder at release. Empty folder `_USE_ME/Client/Performance` dropped. **Release checklist addition:** version folder, `mxcli sync-java-deps`, check that the package contains `vendorlib/` and no `userlib/` jars.
 
 ### Phase 9: Release **3.0.0** (newest SDKs)
 - Same packaging as Phase 5.
@@ -380,6 +405,14 @@ Version choice in §2/§3.3: browser 10.78.x, RN 8.39.0, Java 8.68.0. Without pe
 - Smoke test in a fresh 10.24.1 app.
 
 **Exit:** `releases/Sentry-3.0.0.mpk` and the widget mpk are published.
+
+**Phase 9 progress (2026-12-17):**
+- ✅ Module version 3.0.0 and folder `__Version 3.0.0` (`tools/mdl/17-release-3.0.0.mdl`), widget 3.0.0, managed dependency `io.sentry:sentry:8.69.0`.
+- ✅ `releases/Sentry-3.0.0.mpk` exported (`mx create-module-package -e 'com\.mendix\.widget\.web\..*\.mpk'`): `vendorlib/sentry-8.69.0.jar`, no `userlib` jars, new JS SDK set, no performance actions.
+- ✅ Smoke test in a fresh 10.24.1 app: 7 × CE0463 → *Update all widgets* → 0 errors, BUILD SUCCEEDED, only `sentry-8.69.0.jar` deployed.
+- ✅ Upgrade test 2.0.0 → 3.0.0: 0 errors, builds; old `userlib` jars stay behind (runtime evicts the old Sentry jar, `gson-2.8.5.jar` stays) → README step to delete them.
+- ✅ Final run on 26.11 `lw-3414c6bf`: 10/10 present, 9/9 absent. Evidence: `docs/e2e-results/release-3.0.0-26.11/`.
+- ⏳ Open: publishing (Marketplace / GitHub release) is done by the user. Possible follow-up: trim the widget mpk (build-time packages of `@sentry/react-native`).
 
 ---
 

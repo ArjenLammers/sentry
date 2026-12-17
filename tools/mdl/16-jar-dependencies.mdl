@@ -1,0 +1,10 @@
+mdl 1;
+-- Java dependencies managed by Mendix (module settings) instead of jars in userlib.
+-- io.sentry:sentry 8.x has no runtime dependencies.
+ALTER MODULE Sentry
+  ADD JAR DEPENDENCY IF NOT EXISTS (
+    group    = 'io.sentry',
+    artifact = 'sentry',
+    version  = '8.69.0',
+    included = true,
+  );

@@ -36,8 +36,11 @@ export async function AddBreadcrumb(category, message, level) {
 	};
 	// Before Sentry.init (e.g. a page's on-load nanoflow while the native widget is still loading its configuration)
 	// the SDK drops breadcrumbs; queue them, the init code replays the queue.
-	const hub = SentryAPI.getCurrentHub ? SentryAPI.getCurrentHub() : null;
-	if (hub && !hub.getClient()) {
+	// SDK 8+ exports getClient (the React Native SDK has no isInitialized); SDK 7 only getCurrentHub
+	const initialized = typeof SentryAPI.getClient === "function"
+		? !!SentryAPI.getClient()
+		: !(SentryAPI.getCurrentHub && !SentryAPI.getCurrentHub().getClient());
+	if (!initialized) {
 		const pending = (globalThis.__mxSentryPendingBreadcrumbs = globalThis.__mxSentryPendingBreadcrumbs || []);
 		if (pending.length < 100) pending.push({ ...breadcrumb, timestamp: Date.now() / 1000 }); // bounded: Sentry may be disabled
 		return;

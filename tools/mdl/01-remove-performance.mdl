@@ -28,3 +28,4 @@ ALTER ENTITY Sentry.RuntimeConfiguration DROP ATTRIBUTE TracesSampleRate;
 
 -- Leftover help text of the removed TracesSampleRate field (found in Phase 4)
 ALTER SNIPPET Sentry.Administration { DROP text7; };
+DROP FOLDER '_USE_ME/Client/Performance' IN Sentry;

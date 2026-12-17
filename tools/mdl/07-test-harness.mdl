@@ -16,8 +16,8 @@ CREATE OR MODIFY JAVA ACTION MyFirstModule.SetRuntimeTag FOLDER 'Web/RuntimeTest
   value: String NOT NULL
 ) RETURNS Boolean
 AS $$
-io.sentry.HubAdapter.getInstance().getOptions().setTag(key, value);
-io.sentry.Sentry.setTag(key, value);
+// the global scope applies to events of every thread (Sentry.setTag only to this thread's scope)
+io.sentry.Sentry.getGlobalScope().setTag(key, value);
 return true;
 $$;
 

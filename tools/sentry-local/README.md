@@ -12,7 +12,8 @@ Everything (Docker, images, volumes, Sentry checkouts, admin password) lives ins
 | `patch-bullseye.sh [dir]` | sentry | Debian 11 (bullseye) is EOL and its packages moved to `archive.debian.org`. Patches the self-hosted `jq` and `cron` Dockerfiles to use the archive. Idempotent. Required for 23.5.2 |
 | `start-sentry.cmd` / `stop-sentry.cmd` | Windows | **Use these day to day.** Start: hidden keep-alive process + `up-trimmed.sh`. Stop: end the keep-alive and terminate the distro (data is kept). See "Why a keep-alive" below |
 | `up-trimmed.sh` | sentry | Starts 23.5.2 **without** the transaction, session, replay and GeoIP services (23 of 32 services), with `--no-deps` in dependency order. Fallback for the full stack: `docker compose up -d` |
-| `setup-sentry.sh` + `setup-sentry.py` | sentry | Creates the superuser `admin@sentry.local` (random password in `~/sentry-admin-password` inside the distro), team `mendix`, projects `mendix-runtime` / `mendix-web` / `mendix-native`, and an API token. Writes `~/sentry-23.5.2-setup.json` with the DSNs and token |
+| `init-distro.sh` | root | Base setup of a fresh distro: user `sentry` (passwordless sudo), systemd on, no Windows PATH |
+| `setup-sentry.sh` + `setup-sentry.py` | sentry | Creates the superuser `admin@sentry.local` (random password in `~/sentry-admin-password` inside the distro), team `mendix`, projects `mendix-runtime` / `mendix-web` / `mendix-native`, and an API token. Writes `~/<checkout>-setup.json` with the DSNs and token. For 26.11: `SENTRY_DIR=~/sentry-26.11 SENTRY_URL=http://localhost:9200` |
 
 Run them from Windows. `MSYS_NO_PATHCONV=1` stops Git Bash from rewriting `/mnt/...` paths:
 
@@ -64,3 +65,31 @@ WSL shuts a distro down about 15 s after the last `wsl.exe` process exits (`inst
 | Start / resume | `tools\sentry-local\start-sentry.cmd` |
 | Pause (frees RAM, keeps data) | `tools\sentry-local\stop-sentry.cmd` |
 | Remove everything | `wsl --unregister sentry-test`, then delete `D:\wsl\sentry-test` if it's left behind |
+
+## Second instance: Sentry 26.11 (`errors-only`) in its own distro `sentry-test-26`
+
+**Never install a second self-hosted Sentry next to another one on the same Docker daemon.** Self-hosted uses fixed, global volume names (`sentry-postgres`, `sentry-data`, `sentry-redis`, `sentry-kafka`, `sentry-clickhouse`, all `external: true`), whatever `COMPOSE_PROJECT_NAME` says. The 26.11 installer would reuse 23.5.2's volumes, upgrade its Postgres (`install/upgrade-postgres.sh`) and migrate its database. (Found on 2026-12-16: a first attempt in `sentry-test` was stopped at the image build, before any migration; 23.5.2 is intact.) `install-26.sh` refuses to run on a daemon that already has a Sentry install.
+
+| Script | Runs as | What it does |
+|---|---|---|
+| `docker-pools-26.sh` | root | All WSL2 distros share one network namespace. Gives this distro's Docker its own subnets (`10.210.0.0/24`, pools `10.211.0.0/16`) so its bridges can't overlap with those of `sentry-test` |
+| `install-26.sh` | sentry | Clones 26.11.0 into `~/sentry-26.11`, sets `COMPOSE_PROFILES=errors-only` and `SENTRY_BIND=9200` in `.env`, runs `install.sh` |
+| `up-26.sh` | sentry | `docker compose up -d` (profile from `.env`) |
+| `start-sentry-26.cmd` / `stop-sentry-26.cmd` | Windows | As `start-sentry.cmd` / `stop-sentry.cmd`, for `sentry-test-26`. **Run only one instance at a time**: stop the other first |
+
+From scratch:
+```powershell
+wsl --install Ubuntu-24.04 --name sentry-test-26 --location D:\wsl\sentry-test-26 --no-launch
+```
+```sh
+R=/mnt/d/projects/SentryTest-main/tools/sentry-local
+MSYS_NO_PATHCONV=1 wsl.exe -d sentry-test-26 -u root -- bash $R/init-distro.sh
+wsl.exe --terminate sentry-test-26
+MSYS_NO_PATHCONV=1 wsl.exe -d sentry-test-26 -u root -- bash $R/install-docker.sh
+MSYS_NO_PATHCONV=1 wsl.exe -d sentry-test-26 -u root -- bash $R/docker-pools-26.sh
+tools\sentry-local\stop-sentry.cmd          # stop 23.5.2
+tools\sentry-local\start-sentry-26.cmd      # keep-alive (the first `up` fails until installed)
+MSYS_NO_PATHCONV=1 wsl.exe -d sentry-test-26 -- bash $R/install-26.sh
+MSYS_NO_PATHCONV=1 wsl.exe -d sentry-test-26 -- env SENTRY_DIR=/home/sentry/sentry-26.11 SENTRY_URL=http://localhost:9200 bash $R/setup-sentry.sh
+```
+Sentry UI: http://localhost:9200 (Android emulator: `10.0.2.2:9200`). Remove: `wsl --unregister sentry-test-26`.

@@ -33,8 +33,8 @@ public class SetRuntimeTag extends UserAction<java.lang.Boolean>
 	{
 		// BEGIN USER CODE
 
-		io.sentry.HubAdapter.getInstance().getOptions().setTag(key, value);
-		io.sentry.Sentry.setTag(key, value);
+		// the global scope applies to events of every thread (Sentry.setTag only to this thread's scope)
+		io.sentry.Sentry.getGlobalScope().setTag(key, value);
 		return true;
 
 		// END USER CODE

@@ -2,12 +2,15 @@
 // Drive MyFirstModule.Home_Web: configure Sentry and/or run the web + runtime test triggers for one e2e run.
 //
 //   node mendix-web.mjs configure --setup <setup.json> [--app http://127.0.0.1:8080] [--environment e2e]
+//                                 [--log-level Warning] [--runtime-log-level Info]
 //   node mendix-web.mjs run --run <e2e.run id> [--app ...] [--out <dir>] [--headed]
 //
 // setup.json is written by tools/sentry-local/setup-sentry.sh ({projects: {"mendix-runtime": {dsn}, "mendix-web": {dsn}}}).
 // Login: demo_administrator, password from the environment variable MENDIX_DEMO_PASSWORD.
 //
 // configure: writes the Runtime, Web and Native (generic) configuration through the Sentry.Administration snippet.
+//            --log-level sets the log level threshold of all three (caption: Trace, Debug, Info, Warning, Error,
+//            Critical); --runtime-log-level overrides it for the runtime. Without them the thresholds stay as they are.
 //            The runtime part only takes effect after an app restart (Sentry.AfterStartup).
 // run:       sets tag e2e.run=<run> (web + runtime), then clicks every test button.
 //            Output (default e2e/reports/<timestamp>_trigger_<run>/): a screenshot per step, console.log,
@@ -49,6 +52,17 @@ await sleep(1500);
 const tab = async (caption) => { await page.locator(".mx-tabcontainer-tabs li", { hasText: new RegExp(`^${caption}$`) }).first().click(); await sleep(500); };
 const radio = async (name, value) => page.locator(`.mx-name-${name} input[value="${value}"]`).check();
 const text = async (name, value) => { const i = page.locator(`.mx-name-${name} input:visible`); await i.fill(String(value)); await i.press("Tab"); };
+// Data Widgets combo box: open it, pick the option by caption
+const combo = async (name, caption) => {
+  await page.locator(`.mx-name-${name}:visible`).first().click();
+  await page.getByRole("option", { name: caption, exact: true }).first().click();
+  await sleep(300);
+  const shown = await page.locator(`.mx-name-${name}:visible input`).first().inputValue().catch(() => "");
+  if (shown && shown !== caption) throw new Error(`${name} shows "${shown}", expected "${caption}"`);
+};
+const levelCaption = (l) => l && String(l).charAt(0).toUpperCase() + String(l).slice(1).toLowerCase();
+const webLevel = levelCaption(args["log-level"]);
+const runtimeLevel = levelCaption(args["runtime-log-level"] || args["log-level"]);
 // Mendix error dialogs (e.g. after an uncaught nanoflow error) block further clicks
 const dismissDialogs = async () => {
   const dialog = page.locator(".modal-dialog");
@@ -70,6 +84,7 @@ if (mode === "configure") {
   await radio("radioButtons1", "true");
   await text("textBox1", dsn("mendix-runtime"));
   await radio("radioButtons2", "true");
+  if (runtimeLevel) await combo("cbRuntimeLogLevel", runtimeLevel);
   await text("textBox2", args.environment || "e2e");
   await page.locator(".mx-name-actionButton1:visible").first().click();
   await sleep(1500);
@@ -77,6 +92,7 @@ if (mode === "configure") {
   await tab("Web");
   await radio("radioButtons6", "true");
   await text("textBox6", dsn("mendix-web"));
+  if (webLevel) await combo("cbWebLogLevel", webLevel);
   await page.locator(".mx-name-actionButton6").first().click();
   await sleep(1500);
   dialogs.push(...await dismissDialogs());
@@ -85,13 +101,14 @@ if (mode === "configure") {
   await tab("Generic");
   await radio("radioButtons5", "true");
   await text("textBox5", dsn("mendix-native").replace(/@(localhost|127\.0\.0\.1)(?=[:/])/, `@${args["native-host"] || "10.0.2.2"}`));
+  if (webLevel) await combo("cbNativeLogLevel", webLevel);
   await page.locator(".mx-name-actionButton2:visible").first().click();
   await sleep(1500);
   dialogs.push(...await dismissDialogs());
   await browser.close();
   if (dialogs.length) console.log("dialogs:", dialogs);
   if (dialogs.some((d) => /error/i.test(d))) process.exit(1);
-  console.log("Saved runtime + web configuration. Restart the app for the runtime part (mxcli run restart).");
+  console.log(`Saved runtime + web + native configuration${webLevel || runtimeLevel ? ` (log level runtime ${runtimeLevel || "unchanged"}, web/native ${webLevel || "unchanged"})` : ""}. Restart the app for the runtime part (mxcli run restart).`);
   process.exit(0);
 }
 
@@ -121,12 +138,14 @@ await step("R3", "Runtime: Throw error", async () => { await click("btnThrowRunt
 await step("W4", "Web: Add breadcrumb", async () => { await tab("Web tests"); await click("btnAddBreadcrumb"); });
 await step("W2", "Web: Create log messages", async () => { await click("actionButton4"); });
 await step("W9", "Web: Capture message (Sentry.CaptureMessage)", async () => { await click("btnCaptureMessage"); });
+await step("W10", "Web: Log via mx.logger (JS trace … JS critical)", async () => { await click("btnMxLoggerLogs"); });
 await step("W3", "Web: Crash", async () => { await click("btnCrash"); });
 await step("W8", "Web: Flush", async () => { await click("btnFlush"); });
 await sleep(3000); // let the SDK transport finish
 await browser.close();
 
-fs.writeFileSync(path.join(out, "console.log"), consoleLines.join("\n") + "\n");
+// The SDK's debug output prints the DSN: keep its key out of the evidence.
+fs.writeFileSync(path.join(out, "console.log"), consoleLines.join("\n").replace(/\/\/[0-9a-f]{32}@/g, "//<key>@") + "\n");
 fs.writeFileSync(path.join(out, "steps.json"), JSON.stringify({ run, app, captured: new Date().toISOString(), steps, sentryRequests }, null, 1));
 console.log(`Browser → Sentry requests: ${sentryRequests.length} (${[...new Set(sentryRequests.map((r) => r.status))].join(", ")})`);
 console.log(`Trigger evidence: ${out}`);
