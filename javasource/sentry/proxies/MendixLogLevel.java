@@ -6,30 +6,28 @@ package sentry.proxies;
 
 public enum MendixLogLevel
 {
-	TRACE(new java.lang.String[][] { new java.lang.String[] { "en_US", "Trace" } }),
-	DEBUG(new java.lang.String[][] { new java.lang.String[] { "en_US", "Debug" } }),
-	INFO(new java.lang.String[][] { new java.lang.String[] { "en_US", "Info" } }),
-	WARNING(new java.lang.String[][] { new java.lang.String[] { "en_US", "Warning" } }),
-	ERROR(new java.lang.String[][] { new java.lang.String[] { "en_US", "Error" } }),
-	CRITICAL(new java.lang.String[][] { new java.lang.String[] { "en_US", "Critical" } });
+	TRACE("b5963607-2a00-4fc7-8905-dc9e4b2ab11d"),
+	DEBUG("6fa9cddf-0889-40a4-9d11-c673f37a858f"),
+	INFO("717116f4-c3f1-42ab-8523-a423a065c10b"),
+	WARNING("e0757009-54d5-4449-9e4b-333e829d5ab6"),
+	ERROR("007afdaf-c0bb-41ab-9987-d04a63cf5da9"),
+	CRITICAL("333fa409-c18c-476e-ba3f-66a70b7ebdb5");
 
-	private final java.util.Map<java.lang.String, java.lang.String> captions;
-
-	private MendixLogLevel(java.lang.String[][] captionStrings)
+	private final java.lang.String i18nCaptionKey;
+	
+	private MendixLogLevel(java.lang.String i18nCaptionKey)
 	{
-		this.captions = new java.util.HashMap<>();
-		for (java.lang.String[] captionString : captionStrings) {
-			captions.put(captionString[0], captionString[1]);
-		}
+		this.i18nCaptionKey = i18nCaptionKey;
 	}
 
 	public java.lang.String getCaption(java.lang.String languageCode)
 	{
-		return captions.getOrDefault(languageCode, "en_US");
+		String caption = com.mendix.core.Core.getInternationalizedString(languageCode, i18nCaptionKey);
+		return caption.isEmpty() ? getCaption() : caption;
 	}
 
 	public java.lang.String getCaption()
 	{
-		return captions.get("en_US");
+		return com.mendix.core.Core.getInternationalizedString("en_US", i18nCaptionKey);
 	}
 }

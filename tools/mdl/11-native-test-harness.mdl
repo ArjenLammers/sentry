@@ -1,0 +1,24 @@
+mdl 1;
+-- Native test harness: run tag (client only; the native app is offline-first) and Capture message.
+CREATE OR MODIFY NANOFLOW MyFirstModule.IVK_SetNativeRunTag (
+  $TestRun: MyFirstModule.TestRun
+)
+FOLDER 'Native'
+BEGIN
+  CALL JAVASCRIPT ACTION Sentry.AddTag(key = 'e2e.run', value = $TestRun/RunId);
+  LOG 'Native tag e2e.run set to ' + $TestRun/RunId;
+  RETURN;
+END;
+GRANT EXECUTE ON NANOFLOW MyFirstModule.IVK_SetNativeRunTag TO MyFirstModule.Administrator, MyFirstModule.User;
+
+ALTER PAGE MyFirstModule.Home_Native {
+  INSERT BEFORE actionButton1 {
+    DATAVIEW dvTestRun (DataSource: NANOFLOW MyFirstModule.DS_NewTestRun) {
+      TEXTBOX tbRunId (Label: 'Run id', Attribute: RunId)
+      ACTIONBUTTON btnSetRunTag (Caption: 'Set run tag', Action: CALL NANOFLOW MyFirstModule.IVK_SetNativeRunTag(TestRun = $currentObject))
+    }
+  };
+  INSERT AFTER actionButton5 {
+    ACTIONBUTTON btnCaptureMessage (Caption: 'Capture message', Action: CALL NANOFLOW MyFirstModule.IVK_CaptureMessage)
+  };
+};

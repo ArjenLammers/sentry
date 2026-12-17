@@ -1,0 +1,97 @@
+mdl 1;
+-- Phase 3 item 9: test harness for the e2e runs (MyFirstModule only; not part of the released module).
+--  * run marker: a run id typed on Home_Web is set as tag e2e.run on web (Sentry.AddTag) and runtime events
+--  * new triggers: runtime exception (R3), web crash (W3), web breadcrumb (W4), web flush (W8)
+
+-- Run id holder
+CREATE NON-PERSISTENT ENTITY MyFirstModule.TestRun (
+  RunId: String(100)
+);
+GRANT CREATE, DELETE, READ *, WRITE * ON ENTITY MyFirstModule.TestRun TO MyFirstModule.Administrator, MyFirstModule.User;
+
+-- Runtime: the Java SDK keeps a scope per thread, so Sentry.setTag() in a request thread does not reach events
+-- captured elsewhere (e.g. by the log subscriber). Default tags on the shared SentryOptions apply to every event.
+CREATE OR MODIFY JAVA ACTION MyFirstModule.SetRuntimeTag FOLDER 'Web/RuntimeTests'(
+  key: String NOT NULL,
+  value: String NOT NULL
+) RETURNS Boolean
+AS $$
+io.sentry.HubAdapter.getInstance().getOptions().setTag(key, value);
+io.sentry.Sentry.setTag(key, value);
+return true;
+$$;
+
+CREATE OR MODIFY JAVA ACTION MyFirstModule.ThrowRuntimeException FOLDER 'Web/RuntimeTests'(
+  message: String NOT NULL
+) RETURNS Boolean
+AS $$
+throw new IllegalStateException(message);
+$$;
+
+CREATE OR MODIFY MICROFLOW MyFirstModule.ACT_SetRuntimeRunTag (
+  $RunId: String
+)
+FOLDER 'Web/RuntimeTests'
+BEGIN
+  $Done = CALL JAVA ACTION MyFirstModule.SetRuntimeTag(key = 'e2e.run', value = $RunId);
+  LOG NODE 'Test' 'Runtime tag e2e.run set to ' + $RunId;
+  RETURN;
+END;
+GRANT EXECUTE ON MICROFLOW MyFirstModule.ACT_SetRuntimeRunTag TO MyFirstModule.Administrator, MyFirstModule.User;
+
+CREATE OR MODIFY MICROFLOW MyFirstModule.IVK_ThrowRuntimeError ()
+FOLDER 'Web/RuntimeTests'
+BEGIN
+  $Done = CALL JAVA ACTION MyFirstModule.ThrowRuntimeException(message = 'E2E runtime exception');
+  RETURN;
+END;
+GRANT EXECUTE ON MICROFLOW MyFirstModule.IVK_ThrowRuntimeError TO MyFirstModule.Administrator, MyFirstModule.User;
+
+CREATE OR MODIFY NANOFLOW MyFirstModule.DS_NewTestRun ()
+RETURNS MyFirstModule.TestRun
+FOLDER 'Web/ClientTests'
+BEGIN
+  $TestRun = CREATE MyFirstModule.TestRun;
+  RETURN $TestRun;
+END;
+GRANT EXECUTE ON NANOFLOW MyFirstModule.DS_NewTestRun TO MyFirstModule.Administrator, MyFirstModule.User;
+
+CREATE OR MODIFY NANOFLOW MyFirstModule.IVK_SetRunTag (
+  $TestRun: MyFirstModule.TestRun
+)
+FOLDER 'Web/ClientTests'
+BEGIN
+  CALL JAVASCRIPT ACTION Sentry.AddTag(key = 'e2e.run', value = $TestRun/RunId);
+  CALL MICROFLOW MyFirstModule.ACT_SetRuntimeRunTag(RunId = $TestRun/RunId);
+  RETURN;
+END;
+GRANT EXECUTE ON NANOFLOW MyFirstModule.IVK_SetRunTag TO MyFirstModule.Administrator, MyFirstModule.User;
+
+-- Web breadcrumb: own message, so it can't be confused with the native 'Homepage loaded' breadcrumb
+CREATE OR MODIFY NANOFLOW MyFirstModule.IVK_TestAddBreadCrumb ()
+FOLDER 'Web/ClientTests'
+BEGIN
+  $ReturnValueName = CALL JAVASCRIPT ACTION Sentry.AddBreadcrumb(category = 'e2e', message = 'Web breadcrumb button clicked', level = Sentry.Severity.info);
+  RETURN;
+END;
+GRANT EXECUTE ON NANOFLOW MyFirstModule.IVK_TestAddBreadCrumb TO MyFirstModule.Administrator, MyFirstModule.User;
+GRANT EXECUTE ON NANOFLOW MyFirstModule.IVK_CrashMe TO MyFirstModule.Administrator, MyFirstModule.User;
+
+ALTER PAGE MyFirstModule.Home_Web {
+  INSERT BEFORE tabContainer1 {
+    GROUPBOX gbE2eRun (Caption: 'E2E run') {
+      DATAVIEW dvTestRun (DataSource: NANOFLOW MyFirstModule.DS_NewTestRun, ShowFooter: false) {
+        TEXTBOX tbRunId (Label: 'Run id', Attribute: RunId)
+        ACTIONBUTTON btnSetRunTag (Caption: 'Set run tag', Action: CALL NANOFLOW MyFirstModule.IVK_SetRunTag(TestRun = $currentObject), ButtonStyle: Primary)
+      }
+    }
+  };
+  INSERT AFTER actionButton1 {
+    ACTIONBUTTON btnThrowRuntimeError (Caption: 'Throw error', Action: CALL MICROFLOW MyFirstModule.IVK_ThrowRuntimeError)
+  };
+  INSERT AFTER actionButton4 {
+    ACTIONBUTTON btnAddBreadcrumb (Caption: 'Add breadcrumb', Action: CALL NANOFLOW MyFirstModule.IVK_TestAddBreadCrumb)
+    ACTIONBUTTON btnCrash (Caption: 'Crash', Action: CALL NANOFLOW MyFirstModule.IVK_CrashMe)
+    ACTIONBUTTON btnFlush (Caption: 'Flush', Action: CALL NANOFLOW MyFirstModule.IVK_Flush)
+  };
+};

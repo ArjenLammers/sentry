@@ -5,6 +5,7 @@
 // - the code between BEGIN USER CODE and END USER CODE
 // - the code between BEGIN EXTRA CODE and END EXTRA CODE
 // Other code you write will be lost the next time you deploy the project.
+import "mx-global";
 import { Big } from "big.js";
 
 // BEGIN EXTRA CODE
@@ -28,10 +29,19 @@ export async function AddBreadcrumb(category, message, level) {
 		SentryAPI = SentryWebAPI;
 	}
 
-	SentryAPI.addBreadcrumb({
+	const breadcrumb = {
 		category: category,
 		message: message,
-		level: SentryAPI.Severity.fromString(message)
-	});
+		level: level === "critical" ? "fatal" : level
+	};
+	// Before Sentry.init (e.g. a page's on-load nanoflow while the native widget is still loading its configuration)
+	// the SDK drops breadcrumbs; queue them, the init code replays the queue.
+	const hub = SentryAPI.getCurrentHub ? SentryAPI.getCurrentHub() : null;
+	if (hub && !hub.getClient()) {
+		const pending = (globalThis.__mxSentryPendingBreadcrumbs = globalThis.__mxSentryPendingBreadcrumbs || []);
+		if (pending.length < 100) pending.push({ ...breadcrumb, timestamp: Date.now() / 1000 }); // bounded: Sentry may be disabled
+		return;
+	}
+	SentryAPI.addBreadcrumb(breadcrumb);
 	// END USER CODE
 }

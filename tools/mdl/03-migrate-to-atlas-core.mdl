@@ -1,0 +1,14 @@
+mdl 1;
+-- Phase 3: move from Atlas_UI_Resources (Atlas 2) to Atlas_Core 3.22.1.
+-- Same-named layouts exist in Atlas_Core; Marketplace pages (Administration)
+-- are skipped here and replaced by the Administration 4.5.0 update.
+ALTER PAGES SET LAYOUT = Atlas_Core.Atlas_Default WHERE LAYOUT = Atlas_UI_Resources.Atlas_Default;
+ALTER PAGES SET LAYOUT = Atlas_Core.Atlas_TopBar WHERE LAYOUT = Atlas_UI_Resources.Atlas_TopBar;
+ALTER PAGES SET LAYOUT = Atlas_Core.PopupLayout WHERE LAYOUT = Atlas_UI_Resources.PopupLayout;
+ALTER PAGES SET LAYOUT = Atlas_Core.NativePhone_Default WHERE LAYOUT = Atlas_UI_Resources.NativePhone_Default;
+ALTER PAGES SET LAYOUT = Atlas_Core.NativePhone_TopBarOnly WHERE LAYOUT = Atlas_UI_Resources.NativePhone_TopBarOnly;
+ALTER PAGES SET LAYOUT = Atlas_Core.NativePhone_FullPage WHERE LAYOUT = Atlas_UI_Resources.NativePhone_FullPage;
+
+-- Images still used by the test app (app icon, Home_Native cards)
+MOVE IMAGE COLLECTION Atlas_UI_Resources.Content TO MyFirstModule;
+MOVE IMAGE COLLECTION Atlas_UI_Resources.Native_Content TO MyFirstModule;

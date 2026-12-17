@@ -4,67 +4,127 @@
 
 package sentry.proxies.microflows;
 
-import java.util.HashMap;
-import java.util.Map;
 import com.mendix.core.Core;
 import com.mendix.systemwideinterfaces.core.IContext;
 import com.mendix.systemwideinterfaces.core.IMendixObject;
 
-public class Microflows
+public final class Microflows
 {
 	/**
-	 * @deprecated
-	 * The default constructor of the Microflows class should not be used.
-	 * Use the static microflow invocation methods instead.
+	 * Private constructor to prevent instantiation of this class. 
 	 */
-	@java.lang.Deprecated(since = "9.12", forRemoval = true)
-	public Microflows() {}
+	private Microflows() {}
 
 	// These are the microflows for the Sentry module
+	public static com.mendix.core.actionmanagement.MicroflowCallBuilder afterStartupBuilder()
+	{
+		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("Sentry.AfterStartup");
+		return builder;
+	}
+
 	public static boolean afterStartup(IContext context)
 	{
-		Map<java.lang.String, Object> params = new HashMap<>();
-		return (java.lang.Boolean) Core.microflowCall("Sentry.AfterStartup").withParams(params).execute(context);
+		Object result = afterStartupBuilder().execute(context);
+		return (boolean) result;
 	}
+	public static com.mendix.core.actionmanagement.MicroflowCallBuilder dS_GetGenericNativeConfigurationBuilder()
+	{
+		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("Sentry.DS_GetGenericNativeConfiguration");
+		return builder;
+	}
+
 	public static sentry.proxies.NativeConfiguration dS_GetGenericNativeConfiguration(IContext context)
 	{
-		Map<java.lang.String, Object> params = new HashMap<>();
-		IMendixObject result = (IMendixObject)Core.microflowCall("Sentry.DS_GetGenericNativeConfiguration").withParams(params).execute(context);
-		return result == null ? null : sentry.proxies.NativeConfiguration.initialize(context, result);
+		Object result = dS_GetGenericNativeConfigurationBuilder().execute(context);
+		return result == null ? null : sentry.proxies.NativeConfiguration.initialize(context, (IMendixObject) result);
 	}
+	public static com.mendix.core.actionmanagement.MicroflowCallBuilder dS_GetRuntimeConfigurationBuilder()
+	{
+		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("Sentry.DS_GetRuntimeConfiguration");
+		return builder;
+	}
+
 	public static sentry.proxies.RuntimeConfiguration dS_GetRuntimeConfiguration(IContext context)
 	{
-		Map<java.lang.String, Object> params = new HashMap<>();
-		IMendixObject result = (IMendixObject)Core.microflowCall("Sentry.DS_GetRuntimeConfiguration").withParams(params).execute(context);
-		return result == null ? null : sentry.proxies.RuntimeConfiguration.initialize(context, result);
+		Object result = dS_GetRuntimeConfigurationBuilder().execute(context);
+		return result == null ? null : sentry.proxies.RuntimeConfiguration.initialize(context, (IMendixObject) result);
 	}
+	public static com.mendix.core.actionmanagement.MicroflowCallBuilder dS_GetWebConfigurationBuilder()
+	{
+		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("Sentry.DS_GetWebConfiguration");
+		return builder;
+	}
+
 	public static sentry.proxies.WebConfiguration dS_GetWebConfiguration(IContext context)
 	{
-		Map<java.lang.String, Object> params = new HashMap<>();
-		IMendixObject result = (IMendixObject)Core.microflowCall("Sentry.DS_GetWebConfiguration").withParams(params).execute(context);
-		return result == null ? null : sentry.proxies.WebConfiguration.initialize(context, result);
+		Object result = dS_GetWebConfigurationBuilder().execute(context);
+		return result == null ? null : sentry.proxies.WebConfiguration.initialize(context, (IMendixObject) result);
 	}
+	public static com.mendix.core.actionmanagement.MicroflowCallBuilder iVK_NewUserNativeConfigurationBuilder()
+	{
+		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("Sentry.IVK_NewUserNativeConfiguration");
+		return builder;
+	}
+
 	public static void iVK_NewUserNativeConfiguration(IContext context)
 	{
-		Map<java.lang.String, Object> params = new HashMap<>();
-		Core.microflowCall("Sentry.IVK_NewUserNativeConfiguration").withParams(params).execute(context);
+		iVK_NewUserNativeConfigurationBuilder().execute(context);
 	}
-	public static void iVK_SaveNativeConfiguration(IContext context, sentry.proxies.NativeConfiguration _nativeConfiguration)
+	public static com.mendix.core.actionmanagement.MicroflowCallBuilder iVK_SaveNativeConfigurationBuilder(
+		sentry.proxies.NativeConfiguration _nativeConfiguration
+	)
 	{
-		Map<java.lang.String, Object> params = new HashMap<>();
-		params.put("NativeConfiguration", _nativeConfiguration == null ? null : _nativeConfiguration.getMendixObject());
-		Core.microflowCall("Sentry.IVK_SaveNativeConfiguration").withParams(params).execute(context);
+		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("Sentry.IVK_SaveNativeConfiguration");
+		builder = builder.withParam("NativeConfiguration", _nativeConfiguration);
+		return builder;
 	}
-	public static void iVK_SaveRuntimeConfiguration(IContext context, sentry.proxies.RuntimeConfiguration _runtimeConfiguration)
+
+	public static void iVK_SaveNativeConfiguration(
+		IContext context,
+		sentry.proxies.NativeConfiguration _nativeConfiguration
+	)
 	{
-		Map<java.lang.String, Object> params = new HashMap<>();
-		params.put("RuntimeConfiguration", _runtimeConfiguration == null ? null : _runtimeConfiguration.getMendixObject());
-		Core.microflowCall("Sentry.IVK_SaveRuntimeConfiguration").withParams(params).execute(context);
+		iVK_SaveNativeConfigurationBuilder(
+				_nativeConfiguration
+			)
+			.execute(context);
 	}
-	public static void iVK_SaveWebConfiguration(IContext context, sentry.proxies.WebConfiguration _webConfiguration)
+	public static com.mendix.core.actionmanagement.MicroflowCallBuilder iVK_SaveRuntimeConfigurationBuilder(
+		sentry.proxies.RuntimeConfiguration _runtimeConfiguration
+	)
 	{
-		Map<java.lang.String, Object> params = new HashMap<>();
-		params.put("WebConfiguration", _webConfiguration == null ? null : _webConfiguration.getMendixObject());
-		Core.microflowCall("Sentry.IVK_SaveWebConfiguration").withParams(params).execute(context);
+		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("Sentry.IVK_SaveRuntimeConfiguration");
+		builder = builder.withParam("RuntimeConfiguration", _runtimeConfiguration);
+		return builder;
+	}
+
+	public static void iVK_SaveRuntimeConfiguration(
+		IContext context,
+		sentry.proxies.RuntimeConfiguration _runtimeConfiguration
+	)
+	{
+		iVK_SaveRuntimeConfigurationBuilder(
+				_runtimeConfiguration
+			)
+			.execute(context);
+	}
+	public static com.mendix.core.actionmanagement.MicroflowCallBuilder iVK_SaveWebConfigurationBuilder(
+		sentry.proxies.WebConfiguration _webConfiguration
+	)
+	{
+		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("Sentry.IVK_SaveWebConfiguration");
+		builder = builder.withParam("WebConfiguration", _webConfiguration);
+		return builder;
+	}
+
+	public static void iVK_SaveWebConfiguration(
+		IContext context,
+		sentry.proxies.WebConfiguration _webConfiguration
+	)
+	{
+		iVK_SaveWebConfigurationBuilder(
+				_webConfiguration
+			)
+			.execute(context);
 	}
 }

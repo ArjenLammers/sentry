@@ -1,0 +1,30 @@
+mdl 1;
+-- Phase 3: remove the performance (tracing) functionality. See docs/MIGRATION_PLAN.md §1.1.
+
+-- Test harness: buttons first, then the flows they call
+ALTER PAGE MyFirstModule.Home_Web { DROP actionButton2, actionButton3, actionButton5; };
+ALTER PAGE MyFirstModule.Home_Native { DROP actionButton3; };
+DROP MICROFLOW MyFirstModule.IVK_PerformanceTest;
+DROP MICROFLOW MyFirstModule.IVK_PerformanceError;
+DROP NANOFLOW MyFirstModule.IVK_WebPerformance;
+DROP NANOFLOW MyFirstModule.IVK_SynchPerformance;
+
+-- Module: example nanoflow that only demonstrated tracing
+DROP NANOFLOW Sentry.Synchronization;
+
+-- Module: tracing actions
+DROP JAVASCRIPT ACTION Sentry.StartTransaction;
+DROP JAVASCRIPT ACTION Sentry.StartChild;
+DROP JAVASCRIPT ACTION Sentry.FinishChild;
+DROP JAVASCRIPT ACTION Sentry.FinishTransaction;
+DROP JAVA ACTION Sentry.Runtime_StartTransaction;
+DROP JAVA ACTION Sentry.Runtime_StartChild;
+DROP JAVA ACTION Sentry.Runtime_FinishChild;
+DROP JAVA ACTION Sentry.Runtime_FinishTransaction;
+
+-- Module: traces sample rate setting
+ALTER SNIPPET Sentry.Administration { DROP textBox4; };
+ALTER ENTITY Sentry.RuntimeConfiguration DROP ATTRIBUTE TracesSampleRate;
+
+-- Leftover help text of the removed TracesSampleRate field (found in Phase 4)
+ALTER SNIPPET Sentry.Administration { DROP text7; };

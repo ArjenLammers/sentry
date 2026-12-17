@@ -1,0 +1,48 @@
+mdl 1;
+-- Phase 3: replace widgets the React client does not support.
+
+-- Sentry.Administration: drop-downs -> Combo box
+ALTER SNIPPET Sentry.Administration {
+  REPLACE dropDown2 WITH { COMBOBOX cbRuntimeLogLevel (Label: 'Log level', Attribute: LogLevel) };
+  REPLACE dropDown1 WITH { COMBOBOX cbDiagnosticLevel (Label: 'Diagnostic level', Attribute: DiagnosticLevel) };
+  REPLACE dropDown3 WITH { COMBOBOX cbWebLogLevel (Label: 'Log level', Attribute: LogLevel) };
+  REPLACE dropDown4 WITH { COMBOBOX cbNativeLogLevel (Label: 'Log level', Attribute: LogLevel) };
+};
+
+-- Sentry.Administration: legacy data grid -> Data grid 2 (user-specific native configurations)
+ALTER SNIPPET Sentry.Administration {
+  REPLACE grid1 WITH {
+    CONTAINER ctUserConfigActions {
+      ACTIONBUTTON btnNewUserConfig (Caption: 'New', Action: CALL MICROFLOW Sentry.IVK_NewUserNativeConfiguration, ButtonStyle: Primary)
+    }
+    DATAGRID dgUserConfigs (
+      DataSource: DATABASE FROM Sentry.NativeConfiguration WHERE [Scope = 'USER'] SORT BY Sentry.NativeConfiguration_User/Name ASC
+    ) {
+      COLUMN (Caption: 'User', Attribute: Sentry.NativeConfiguration_User/Name)
+      COLUMN (Caption: 'Enabled', Attribute: Enabled) { DROPDOWNFILTER ddfEnabled }
+      COLUMN (Caption: 'DSN', Attribute: DSN) { TEXTFILTER tfDsn (Attribute: DSN) }
+      COLUMN (Caption: 'Configuration', Attribute: Configuration) { TEXTFILTER tfConfiguration (Attribute: Configuration) }
+      COLUMN (Caption: 'Actions', Sortable: false) {
+        ACTIONBUTTON btnEditUserConfig (Caption: 'Edit', Action: SHOW PAGE Sentry.NativeConfiguration_NewEdit(NativeConfiguration = $currentObject))
+        ACTIONBUTTON btnDeleteUserConfig (Caption: 'Delete', Action: DELETE, ButtonStyle: Danger)
+      }
+    }
+  };
+};
+
+-- Sentry.NativeConfiguration_NewEdit: drop-down and reference selector -> Combo box
+ALTER PAGE Sentry.NativeConfiguration_NewEdit {
+  REPLACE dropDown1 WITH { COMBOBOX cbLogLevel (Label: 'Log level', Attribute: LogLevel) };
+  REPLACE referenceSelector1 WITH {
+    COMBOBOX cbUser (Label: 'User', Association: Sentry.NativeConfiguration_User, DataSource: database System.User, CaptionAttribute: Name)
+  };
+};
+
+-- MyFirstModule.Home_Web: Microflow Timer -> Events (initialise web Sentry once on load);
+-- login widgets are not supported in the React client (login.html handles sign-in)
+ALTER PAGE MyFirstModule.Home_Web {
+  REPLACE microflowTimer1 WITH {
+    EVENTS evInitSentry (onComponentLoad: CALL NANOFLOW MyFirstModule.OnLoad(WebConfiguration = $currentObject))
+  };
+  DROP loginIdTextBox1, passwordTextBox1, validationMessage1, signInButton1;
+};

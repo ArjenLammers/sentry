@@ -1,0 +1,40 @@
+mdl 1;
+-- Release 2.0.0: explicit client-side message capture.
+-- In the React client nanoflow LOG activities can't be redirected in the browser (they bypass mx.logger), and they only
+-- reach the runtime log in developer mode (via the Studio Pro dev tools connection). Use this action instead.
+
+/**
+ * Sends a message to Sentry from the client (web, PWA or native), regardless of the configured log level.
+ * See https://docs.sentry.io/platforms/javascript/usage/#capturing-messages
+ */
+CREATE OR MODIFY JAVASCRIPT ACTION Sentry.CaptureMessage FOLDER '_USE_ME/Client'(message: String NOT NULL, level: Enum Sentry.Severity NOT NULL)
+  RETURNS Void AS $ReturnValueName
+  EXPOSED AS 'Capture Message' IN 'Sentry (Web/Desktop/Native)'
+  PLATFORM All
+AS $$
+	var SentryAPI = null;
+	if (navigator && navigator.product === "ReactNative" && !navigator.geolocation) {
+		SentryAPI = SentryRNAPI;
+	} else {
+		SentryAPI = SentryWebAPI;
+	}
+	// Sentry has no "critical" level
+	SentryAPI.captureMessage(message, level === "critical" ? "fatal" : level || "info");
+$$;
+-- The SDK imports live in the EXTRA CODE section of javascriptsource/sentry/actions/CaptureMessage.js
+-- (MDL has no EXTRA CODE clause for JavaScript actions; Mendix keeps that section when it regenerates the file).
+
+-- Test harness (MyFirstModule)
+CREATE OR MODIFY NANOFLOW MyFirstModule.IVK_CaptureMessage ()
+FOLDER 'Web/ClientTests'
+BEGIN
+  CALL JAVASCRIPT ACTION Sentry.CaptureMessage(message = 'E2E captured message', level = Sentry.Severity.warning);
+  RETURN;
+END;
+GRANT EXECUTE ON NANOFLOW MyFirstModule.IVK_CaptureMessage TO MyFirstModule.Administrator, MyFirstModule.User;
+
+ALTER PAGE MyFirstModule.Home_Web {
+  INSERT AFTER actionButton4 {
+    ACTIONBUTTON btnCaptureMessage (Caption: 'Capture message', Action: CALL NANOFLOW MyFirstModule.IVK_CaptureMessage)
+  };
+};

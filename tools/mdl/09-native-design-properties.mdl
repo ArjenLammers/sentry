@@ -1,0 +1,11 @@
+mdl 1;
+-- Atlas 3 theme: Home_Native still used Atlas 2 native design property options (CE6085).
+ALTER PAGE MyFirstModule.Home_Native {
+  SET ('Weight': 'Bold') ON text3;
+  SET ('Color': 'Black') ON text3;
+  SET ('Color': 'Disabled') ON text4;
+  SET ('Color': 'Paragraph') ON text2;
+  SET ('Color': 'Paragraph') ON text12;
+  SET ('Color': 'Paragraph') ON text14;
+  SET ('Color': 'Paragraph') ON text16;
+};

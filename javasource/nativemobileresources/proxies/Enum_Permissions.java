@@ -6,74 +6,79 @@ package nativemobileresources.proxies;
 
 public enum Enum_Permissions
 {
-	APP_TRACKING_TRANSPARENCY_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "APP_TRACKING_TRANSPARENCY_IOS" } }),
-	BLUETOOTH_PERIPHERAL_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "BLUETOOTH_PERIPHERAL_IOS" } }),
-	CAMERA_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "CAMERA_IOS" } }),
-	CALENDARS_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "CALENDARS_IOS" } }),
-	CONTACTS_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "CONTACTS_IOS" } }),
-	FACE_ID_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "FACE_ID_IOS" } }),
-	LOCATION_ALWAYS_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "LOCATION_ALWAYS_IOS" } }),
-	LOCATION_WHEN_IN_USE_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "LOCATION_WHEN_IN_USE_IOS" } }),
-	MEDIA_LIBRARY_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "MEDIA_LIBRARY_IOS" } }),
-	MICROPHONE_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "MICROPHONE_IOS" } }),
-	MOTION_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "MOTION_IOS" } }),
-	PHOTO_LIBRARY_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "PHOTO_LIBRARY_IOS" } }),
-	PHOTO_LIBRARY_ADD_ONLY_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "PHOTO_LIBRARY_ADD_ONLY_IOS" } }),
-	REMINDERS_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "REMINDERS_IOS" } }),
-	SIRI_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "SIRI_IOS" } }),
-	SPEECH_RECOGNITION_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "SPEECH_RECOGNITION_IOS" } }),
-	STOREKIT_IOS(new java.lang.String[][] { new java.lang.String[] { "en_US", "STOREKIT_IOS" } }),
-	ACCEPT_HANDOVER_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "ACCEPT_HANDOVER_ANDROID" } }),
-	ACCESS_BACKGROUND_LOCATION_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "ACCESS_BACKGROUND_LOCATION_ANDROID" } }),
-	ACCESS_COARSE_LOCATION_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "ACCESS_COARSE_LOCATION_ANDROID" } }),
-	ACCESS_FINE_LOCATION_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "ACCESS_FINE_LOCATION_ANDROID" } }),
-	ACCESS_MEDIA_LOCATION_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "ACCESS_MEDIA_LOCATION_ANDROID" } }),
-	ACTIVITY_RECOGNITION_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "ACTIVITY_RECOGNITION_ANDROID" } }),
-	ADD_VOICEMAIL_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "ADD_VOICEMAIL_ANDROID" } }),
-	ANSWER_PHONE_CALLS_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "ANSWER_PHONE_CALLS_ANDROID" } }),
-	BLUETOOTH_ADVERTISE_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "BLUETOOTH_ADVERTISE_ANDROID" } }),
-	BLUETOOTH_CONNECT_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "BLUETOOTH_CONNECT_ANDROID" } }),
-	BLUETOOTH_SCAN_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "BLUETOOTH_SCAN_ANDROID" } }),
-	BODY_SENSORS_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "BODY_SENSORS_ANDROID" } }),
-	CALL_PHONE_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "CALL_PHONE_ANDROID" } }),
-	CAMERA_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "CAMERA_ANDROID" } }),
-	GET_ACCOUNTS_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "GET_ACCOUNTS_ANDROID" } }),
-	PROCESS_OUTGOING_CALLS_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "PROCESS_OUTGOING_CALLS_ANDROID" } }),
-	READ_CALENDAR_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "READ_CALENDAR_ANDROID" } }),
-	READ_CALL_LOG_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "READ_CALL_LOG_ANDROID" } }),
-	READ_CONTACTS_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "READ_CONTACTS_ANDROID" } }),
-	READ_EXTERNAL_STORAGE_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "READ_EXTERNAL_STORAGE_ANDROID" } }),
-	READ_PHONE_NUMBERS_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "READ_PHONE_NUMBERS_ANDROID" } }),
-	READ_PHONE_STATE_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "READ_PHONE_STATE_ANDROID" } }),
-	READ_SMS_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "READ_SMS_ANDROID" } }),
-	RECEIVE_MMS_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "RECEIVE_MMS_ANDROID" } }),
-	RECEIVE_SMS_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "RECEIVE_SMS_ANDROID" } }),
-	RECEIVE_WAP_PUSH_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "RECEIVE_WAP_PUSH_ANDROID" } }),
-	RECORD_AUDIO_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "RECORD_AUDIO_ANDROID" } }),
-	SEND_SMS_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "SEND_SMS_ANDROID" } }),
-	USE_SIP_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "USE_SIP_ANDROID" } }),
-	WRITE_CALENDAR_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "WRITE_CALENDAR_ANDROID" } }),
-	WRITE_CALL_LOG_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "WRITE_CALL_LOG_ANDROID" } }),
-	WRITE_CONTACTS_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "WRITE_CONTACTS_ANDROID" } }),
-	WRITE_EXTERNAL_STORAGE_ANDROID(new java.lang.String[][] { new java.lang.String[] { "en_US", "WRITE_EXTERNAL_STORAGE_ANDROID" } });
+	APP_TRACKING_TRANSPARENCY_IOS("94a143ba-8757-4e54-8304-14d45c2b551f"),
+	BLUETOOTH_PERIPHERAL_IOS("a23bd856-9bba-4696-b9d0-79416939567c"),
+	CAMERA_IOS("ab8339b3-6121-453d-822b-c438c8f3da7b"),
+	CALENDARS_IOS("7d59d475-ca56-4b24-b2ca-89b265e6d045"),
+	CONTACTS_IOS("0b07b2d0-0b9e-4622-8a42-e6476aed81ba"),
+	FACE_ID_IOS("bfd80e00-91a8-44ae-af89-dc7e39677a6f"),
+	LOCATION_ALWAYS_IOS("89435c15-7667-497c-a0bf-2ac00ec05ff5"),
+	LOCATION_WHEN_IN_USE_IOS("874a46cd-f72a-4edf-8f3c-0a29e6b1f0bb"),
+	MEDIA_LIBRARY_IOS("1aa26bf9-6596-4ed9-9e94-d084ee4bac4e"),
+	MICROPHONE_IOS("4c3b72dd-bc24-4f54-a9cf-4c15c2803a4a"),
+	MOTION_IOS("225f68fa-2039-41e6-bac4-a08bd45b290b"),
+	PHOTO_LIBRARY_IOS("1d883f11-7b30-4ba4-831f-8e6a67b17790"),
+	PHOTO_LIBRARY_ADD_ONLY_IOS("dc973ac5-dd53-4ce5-bdbd-f7229627e042"),
+	REMINDERS_IOS("8daf11d6-24f3-46dc-bc16-8c857a761531"),
+	SIRI_IOS("9e1db0ae-d173-4c24-b43b-6a15acee7c65"),
+	SPEECH_RECOGNITION_IOS("81d614c1-f119-4965-b768-d0ca3f5f25bf"),
+	STOREKIT_IOS("7b7f9302-3b32-4b97-adcc-dfd7e49de7ca"),
+	ACCEPT_HANDOVER_ANDROID("4d255f88-3995-44a9-b43a-03561fd5cc08"),
+	ACCESS_BACKGROUND_LOCATION_ANDROID("b81228c5-f2fc-46f8-9526-bf2cde0f14fb"),
+	ACCESS_COARSE_LOCATION_ANDROID("111572e4-aa19-419f-90b3-48c0ad5a5d88"),
+	ACCESS_FINE_LOCATION_ANDROID("2a65de4d-c5f4-4c30-8c1f-951d4d8fd183"),
+	ACCESS_MEDIA_LOCATION_ANDROID("7709d8e5-567f-46c3-84c9-0eea809667b9"),
+	ACTIVITY_RECOGNITION_ANDROID("7a781010-7e8b-4c88-bd96-b3893b0521c9"),
+	ADD_VOICEMAIL_ANDROID("8bcd4265-12c8-4443-83d4-7a0eed5d2a44"),
+	ANSWER_PHONE_CALLS_ANDROID("81ab7044-09b5-4179-a6ff-a6e8b7b8242e"),
+	BLUETOOTH_ADVERTISE_ANDROID("47521af5-16ef-4050-847b-df347c0d5246"),
+	BLUETOOTH_CONNECT_ANDROID("c1bd3514-d1ef-4b64-8d98-029b3cae51d8"),
+	BLUETOOTH_SCAN_ANDROID("838092d3-daf4-4578-a06f-a02afb7b450d"),
+	BODY_SENSORS_ANDROID("552dcd23-8176-4406-914c-08875923739a"),
+	CALL_PHONE_ANDROID("62e447fd-94ca-4ab6-9e41-fcb741e2849c"),
+	CAMERA_ANDROID("7ec5515f-b34b-4ca5-b8da-d18644183d84"),
+	GET_ACCOUNTS_ANDROID("da2ae5d0-a418-409d-a632-39e93785c542"),
+	PROCESS_OUTGOING_CALLS_ANDROID("22e90856-b7e6-43d0-bce7-1e8e9df1765e"),
+	READ_CALENDAR_ANDROID("306b4e8b-2553-4295-a50d-cba11c79f24b"),
+	READ_CALL_LOG_ANDROID("e49bb9ba-8b99-4628-a37c-98337cdc17f5"),
+	READ_CONTACTS_ANDROID("caa90f3d-5ba9-40d4-8e0a-2c586e7125d6"),
+	READ_EXTERNAL_STORAGE_ANDROID("7f31c380-10df-48dc-b574-41e5e5c13eed"),
+	READ_PHONE_NUMBERS_ANDROID("4f486d3d-09d2-4234-842d-eb2a19fee11f"),
+	READ_PHONE_STATE_ANDROID("bf90e5d5-a27b-4c23-bad5-1a53b67e9cb5"),
+	READ_SMS_ANDROID("575b5d84-6bf0-43d2-b2df-612238830211"),
+	RECEIVE_MMS_ANDROID("970480d3-bec6-4d22-9878-2d8c313ffe7d"),
+	RECEIVE_SMS_ANDROID("f5eb3567-99c5-424a-b7d8-75f248b93de3"),
+	RECEIVE_WAP_PUSH_ANDROID("d7237089-38ed-403b-aa6e-29da471b66f7"),
+	RECORD_AUDIO_ANDROID("4d36706e-4cf6-4c06-a73f-795f2c3ae798"),
+	SEND_SMS_ANDROID("ccc09b39-a3d0-4b68-95d3-e676fb3ad3e7"),
+	USE_SIP_ANDROID("69863ea1-5493-48ca-b920-0d7b2d55e22d"),
+	WRITE_CALENDAR_ANDROID("ba4b468e-25ee-4b94-b6fc-ff05b46f1635"),
+	WRITE_CALL_LOG_ANDROID("2283303b-2327-433c-8bad-cc9f6639930e"),
+	WRITE_CONTACTS_ANDROID("31fa47f6-75b3-4dd3-925e-703ec467e2fe"),
+	WRITE_EXTERNAL_STORAGE_ANDROID("9ef179c3-fcd4-43ee-a334-b619c9bc50ad"),
+	SCHEDULE_EXACT_ALARM_ANDROID("735de4b2-0738-4776-b47d-c7333b92a92a"),
+	READ_MEDIA_VISUAL_USER_SELECTED_ANDROID("91c0bd29-ec1c-4dd0-bfcf-388769a05ca2"),
+	READ_MEDIA_VIDEO_ANDROID("9341b227-b28d-4ac1-81b5-56edc5dda24b"),
+	READ_MEDIA_IMAGES_ANDROID("cc86c9ce-0546-4f47-a1fc-23f7d0b250db"),
+	READ_MEDIA_AUDIO_ANDROID("058061c5-0a84-45cf-8884-335633047f8a"),
+	NEARBY_WIFI_DEVICES_ANDROID("be11df13-3c7a-4de9-b2c1-62146ba3b4c6"),
+	BODY_SENSORS_BACKGROUND_ANDROID("9ce822c1-9555-4485-b80a-ecef971966f0");
 
-	private final java.util.Map<java.lang.String, java.lang.String> captions;
-
-	private Enum_Permissions(java.lang.String[][] captionStrings)
+	private final java.lang.String i18nCaptionKey;
+	
+	private Enum_Permissions(java.lang.String i18nCaptionKey)
 	{
-		this.captions = new java.util.HashMap<>();
-		for (java.lang.String[] captionString : captionStrings) {
-			captions.put(captionString[0], captionString[1]);
-		}
+		this.i18nCaptionKey = i18nCaptionKey;
 	}
 
 	public java.lang.String getCaption(java.lang.String languageCode)
 	{
-		return captions.getOrDefault(languageCode, "en_US");
+		String caption = com.mendix.core.Core.getInternationalizedString(languageCode, i18nCaptionKey);
+		return caption.isEmpty() ? getCaption() : caption;
 	}
 
 	public java.lang.String getCaption()
 	{
-		return captions.get("en_US");
+		return com.mendix.core.Core.getInternationalizedString("en_US", i18nCaptionKey);
 	}
 }

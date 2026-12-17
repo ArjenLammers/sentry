@@ -1,0 +1,3 @@
+mdl 1;
+-- Release 2.0.0: module version (Studio Pro: Module settings > General).
+ALTER MODULE Sentry SET (Version: '2.0.0');

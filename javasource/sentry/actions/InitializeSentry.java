@@ -9,47 +9,53 @@
 
 package sentry.actions;
 
-import java.net.URL;
 import com.mendix.core.Core;
-import com.mendix.core.conf.Configuration;
 import com.mendix.logging.LogLevel;
 import com.mendix.systemwideinterfaces.core.IContext;
-import com.mendix.webui.CustomJavaAction;
 import io.sentry.Sentry;
 import io.sentry.SentryLevel;
 import sentry.impl.SentryLogSubscriber;
 import sentry.impl.SentryLogger;
 import sentry.proxies.MendixLogLevel;
 import com.mendix.systemwideinterfaces.core.IMendixObject;
+import com.mendix.systemwideinterfaces.core.UserAction;
 
-public class InitializeSentry extends CustomJavaAction<java.lang.Void>
+public class InitializeSentry extends UserAction<java.lang.Void>
 {
-	private IMendixObject __config;
-	private sentry.proxies.RuntimeConfiguration config;
+	/** @deprecated use config.getMendixObject() instead. */
+	@java.lang.Deprecated(forRemoval = true)
+	private final IMendixObject __config;
+	private final sentry.proxies.RuntimeConfiguration config;
 
-	public InitializeSentry(IContext context, IMendixObject config)
+	public InitializeSentry(
+		IContext context,
+		IMendixObject _config
+	)
 	{
 		super(context);
-		this.__config = config;
+		this.__config = _config;
+		this.config = _config == null ? null : sentry.proxies.RuntimeConfiguration.initialize(getContext(), _config);
 	}
 
 	@java.lang.Override
 	public java.lang.Void executeAction() throws Exception
 	{
-		this.config = this.__config == null ? null : sentry.proxies.RuntimeConfiguration.initialize(getContext(), __config);
-
 		// BEGIN USER CODE
-		URL url = new URL(Core.getConfiguration().getApplicationRootUrl());
-		
-		if (!config.getEnabled()) {
+		if (config == null || !Boolean.TRUE.equals(config.getEnabled())) {
 			return null;
 		}
+		
+		// ApplicationRootUrl is not set in every environment (e.g. a local standalone runtime)
+		String rootUrl = Core.getConfiguration().getApplicationRootUrl();
+		String serverName = rootUrl != null && !rootUrl.isBlank()
+				? java.net.URI.create(rootUrl).getHost()
+				: java.net.InetAddress.getLocalHost().getHostName();
 		
 		Sentry.init(options -> {
 			options.setEnableExternalConfiguration(false);
 			options.setDsn(config.getDSN());
 			options.setDebug(config.getDebug());
-			options.setServerName(url.getHost());
+			options.setServerName(serverName);
 			options.setRelease(Core.getModelVersion());
 			options.setLogger(new SentryLogger());
 			options.setEnvironment(config.getEnvironment());
@@ -60,9 +66,6 @@ public class InitializeSentry extends CustomJavaAction<java.lang.Void>
 			if (config.getSampleRate() != null) {
 				options.setSampleRate(config.getSampleRate().doubleValue());
 			}
-			if (config.getTracesSampleRate() != null) {
-				options.setTracesSampleRate(config.getTracesSampleRate().doubleValue());
-			}
 			
 		});
 		
@@ -70,7 +73,7 @@ public class InitializeSentry extends CustomJavaAction<java.lang.Void>
 			Sentry.setTag("instance", System.getenv("CF_INSTANCE_INDEX"));
 		}
 		
-		Sentry.setTag("runtime.version", Configuration.RUNTIME_VERSION.toString());
+		Sentry.setTag("runtime.version", Core.getRuntimeVersion());
 		
 		if (config.getRedirectMendixLog()) {
 			MendixLogLevel logLevel = config.getLogLevel();

@@ -6,31 +6,29 @@ package sentry.proxies;
 
 public enum Severity
 {
-	critical(new java.lang.String[][] { new java.lang.String[] { "en_US", "Critical" } }),
-	fatal(new java.lang.String[][] { new java.lang.String[] { "en_US", "Fatal" } }),
-	error(new java.lang.String[][] { new java.lang.String[] { "en_US", "Error" } }),
-	warning(new java.lang.String[][] { new java.lang.String[] { "en_US", "Warning" } }),
-	log(new java.lang.String[][] { new java.lang.String[] { "en_US", "Log" } }),
-	info(new java.lang.String[][] { new java.lang.String[] { "en_US", "Info" } }),
-	debug(new java.lang.String[][] { new java.lang.String[] { "en_US", "Debug" } });
+	critical("5d33c5c6-c91d-497a-8d2e-6d9a8934fbc4"),
+	fatal("71969557-2cfc-4222-9912-9abf4bc3b74b"),
+	error("70ff3392-05aa-4f9b-bb53-58edeb309c88"),
+	warning("cdc38de2-b5ad-4b84-ae3d-babf87e49dcf"),
+	log("3aadf287-e986-4a85-8143-fc36e435e13c"),
+	info("dcf81717-7f3c-4133-be1b-063b25c2c70f"),
+	debug("8bcee72a-3a4c-479f-8865-0cab431bb2fb");
 
-	private final java.util.Map<java.lang.String, java.lang.String> captions;
-
-	private Severity(java.lang.String[][] captionStrings)
+	private final java.lang.String i18nCaptionKey;
+	
+	private Severity(java.lang.String i18nCaptionKey)
 	{
-		this.captions = new java.util.HashMap<>();
-		for (java.lang.String[] captionString : captionStrings) {
-			captions.put(captionString[0], captionString[1]);
-		}
+		this.i18nCaptionKey = i18nCaptionKey;
 	}
 
 	public java.lang.String getCaption(java.lang.String languageCode)
 	{
-		return captions.getOrDefault(languageCode, "en_US");
+		String caption = com.mendix.core.Core.getInternationalizedString(languageCode, i18nCaptionKey);
+		return caption.isEmpty() ? getCaption() : caption;
 	}
 
 	public java.lang.String getCaption()
 	{
-		return captions.get("en_US");
+		return com.mendix.core.Core.getInternationalizedString("en_US", i18nCaptionKey);
 	}
 }

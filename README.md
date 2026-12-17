@@ -1,17 +1,21 @@
-# Mendix implementation of [Sentry](https://sentry.io) (version 1.1)
+# Mendix implementation of [Sentry](https://sentry.io) (version 2.0)
 
 ## Implemented parts of the platform
- - Mendix Native client and Web/Desktop (using Sentry 2.4.3)
-     - Redirection of client logs -as in the normal Log actions you can already use in nanoflows
-     - Uncatched errors
-     - Breadcrumbs (using Javascript action)
-     - User correlation (Javascript action)
-     - Tags (Javascript action) 
-	 - Performance
-	 - User specific configuration
-- Mendix Runtime (using Sentry 4.3.0)
+ - Mendix Native client and Web/Desktop (using @sentry/browser 7.52.0 and @sentry/react-native 5.5.0)
+     - Redirection of client logs (see the note on the React client below)
+     - Capture message (JavaScript action `CaptureMessage`)
+     - Uncaught errors
+     - Breadcrumbs (JavaScript action)
+     - User correlation (JavaScript action)
+     - Tags (JavaScript action)
+     - User specific configuration
+ - Mendix Runtime (using the Sentry Java SDK 4.3.0)
      - Redirection of Mendix logging to Sentry (including Mendix runtime version, model revision, hostname and lognode)
-     - Performance (including nested transactions)
+
+Performance monitoring (transactions) was removed in 2.0.0.
+
+### Client logs and the React client
+With the React client (Mendix 10+), the module can't redirect the messages of nanoflow **Log message** activities in the browser: they don't pass through `mx.logger`, and they only reach the runtime log in developer mode. The module still reports failed client actions and messages logged through `mx.logger` (JavaScript actions, widgets). For messages that must reach Sentry from the browser, use the JavaScript action **Capture Message** (`Sentry.CaptureMessage`), which sends regardless of the configured log level.
 
 ## Mendix Native
 
@@ -32,11 +36,16 @@ Collect the following values from the Sentry UI:
  - **Environment** to target (e.g. dev/test/prod/...)\
 
 #### Mendix Native Template
-Assuming you already have your Mendix Native project locally, execute the following commands with the command line in the project's directory.
+Use Native Template 14.x for Mendix 10.24 (React Native 0.77). Assuming you already have your Mendix Native project locally, execute the following commands with the command line in the project's directory.
+
+If an older version is installed
+```
+npm uninstall @sentry/react-native
+```
 
 ```
-npm install --save @sentry/react-native@2.4.3
-npx sentry-wizard -i reactNative -p ios android --skip-connect
+npm install --save @sentry/react-native@5.5.0
+npx @sentry/wizard@3.2.2 -i reactNative -p ios android --skip-connect
 ```
 
 **Note**: the *--skip-connect* part is included for on-premise environments. If you're leveraging sentry.io, you can leave this part.
@@ -69,14 +78,12 @@ If everything is configured correct, all will magically work and messages will a
 #### Dependency management
 Seen all components (native template, widget and Javascript actions) need to be aware of the Sentry API, they require the Node modules in all parts. It is recommended to pin the version and upgrade all components at the same time. My preferred order is:
 - Upgrade the Native Template
+- Upgrade the widget (in `widgets.src/js`; needs Node 22 for `@mendix/pluggable-widgets-tools` 10.24, build with `npm run release`)
+- Copy the overlapping modules of `javascriptsource/sentry/actions/node_modules` and `widgets.src/js/node_modules` from the `widgets.src` to the `javascriptactions`
 
-- Upgrade the widget (in `widgets.src/js`)
-
-- Copy the overlapping modules of `javascriptsource/reactnativebackgroundgeolocation/actions/node_modules` and `widgets.src/js/node_modules` from the `widgets.src` to the `javascriptactions`
-
-It's not pretty, but it works.
-
-
+#### Manual patch of @sentry/react-native to resolve promise library
+Not needed since 2.0.0: the widget lists `promise` as its own dependency, and it built and ran with Native Template 14 without the patch.
+It solved the issue described at https://github.com/getsentry/sentry-react-native/issues/2147 (older setup: add `"promise": "^8.3.0"` to the `dependencies` of `widgets.src\js\node_modules\@sentry\react-native\package.json`).
 
 ## Mendix Runtime
 
@@ -84,7 +91,7 @@ It's not pretty, but it works.
 
 - Model
   - Attach the AfterStartup microflow to the after startup sequence.
-  - Make the snippet `Sentry.Web_Configuration` available in the application for configuration.
+  - Make the snippet `Sentry.Administration` available in the application for configuration.
   - Connect the `Administrator` module role to a project role.
 - Configure the environments through the added snippet.
 - Restart the application if configuration is completed.
@@ -92,6 +99,13 @@ It's not pretty, but it works.
 
 
 # Upgrade instructions
+
+## From 1.x to 2.0.0
+- Requires Mendix 10.24 or newer, **Atlas Core** (Atlas 3) and **Data Widgets** (the Administration snippet uses Combo box and Data grid 2). Works with the React client.
+- After importing, run **Update all widgets** (App > Update all widgets) if Studio Pro reports CE0463 for the Combo boxes or the Data grid: the module was built against Data Widgets 3.11.11. Verified with the Data Widgets 2.31.0 of a new 10.24.1 app.
+- Native: Native Template 14.x (React Native 0.77), with `npm install @sentry/react-native@5.5.0`. The Native Template must also contain the native dependencies of your other widgets.
+- Performance monitoring is removed: the JavaScript actions `StartTransaction`, `FinishTransaction`, `StartChild` and `FinishChild`, the Java actions `Runtime_*`, the attribute `TracesSampleRate` and the example nanoflow `Synchronization`. Remove their calls from your model.
+- React client: replace nanoflow **Log message** activities that should reach Sentry with **Capture Message** (see above).
 
 ## From any to 1.1.0
 The Native_X Javascript actions are now suitable for Web/Desktop and have been renamed to generic names, e.g. from Native_StartTransaction to StartTransaction.

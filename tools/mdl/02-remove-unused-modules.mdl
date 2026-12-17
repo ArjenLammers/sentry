@@ -1,0 +1,7 @@
+mdl 1;
+-- Phase 3: remove modules the test app no longer needs.
+-- CommunityCommons 8.3.1 does not compile on Mendix 10 and was only used by the
+-- removed performance tests. Encryption was only used for its PopupLayout.
+ALTER PAGE Sentry.NativeConfiguration_NewEdit { SET Layout = Atlas_UI_Resources.PopupLayout; };
+DROP MODULE Encryption;
+DROP MODULE CommunityCommons;

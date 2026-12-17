@@ -4,7 +4,7 @@
 
 package sentry.proxies;
 
-public class NativeConfiguration
+public class NativeConfiguration implements com.mendix.systemwideinterfaces.core.IEntityProxy
 {
 	private final com.mendix.systemwideinterfaces.core.IMendixObject nativeConfigurationMendixObject;
 
@@ -51,21 +51,12 @@ public class NativeConfiguration
 		if (nativeConfigurationMendixObject == null) {
 			throw new java.lang.IllegalArgumentException("The given object cannot be null.");
 		}
-		if (!com.mendix.core.Core.isSubClassOf(entityName, nativeConfigurationMendixObject.getType())) {
+		if (!nativeConfigurationMendixObject.isInstanceOf(entityName)) {
 			throw new java.lang.IllegalArgumentException(String.format("The given object is not a %s", entityName));
 		}	
 
 		this.nativeConfigurationMendixObject = nativeConfigurationMendixObject;
 		this.context = context;
-	}
-
-	/**
-	 * @deprecated Use 'NativeConfiguration.load(IContext, IMendixIdentifier)' instead.
-	 */
-	@java.lang.Deprecated
-	public static sentry.proxies.NativeConfiguration initialize(com.mendix.systemwideinterfaces.core.IContext context, com.mendix.systemwideinterfaces.core.IMendixIdentifier mendixIdentifier) throws com.mendix.core.CoreException
-	{
-		return sentry.proxies.NativeConfiguration.load(context, mendixIdentifier);
 	}
 
 	/**
@@ -95,39 +86,6 @@ public class NativeConfiguration
 			.collect(java.util.stream.Collectors.toList());
 	}
 
-	/**
-	 * Commit the changes made on this proxy object.
-	 * @throws com.mendix.core.CoreException
-	 */
-	public final void commit() throws com.mendix.core.CoreException
-	{
-		com.mendix.core.Core.commit(context, getMendixObject());
-	}
-
-	/**
-	 * Commit the changes made on this proxy object using the specified context.
-	 * @throws com.mendix.core.CoreException
-	 */
-	public final void commit(com.mendix.systemwideinterfaces.core.IContext context) throws com.mendix.core.CoreException
-	{
-		com.mendix.core.Core.commit(context, getMendixObject());
-	}
-
-	/**
-	 * Delete the object.
-	 */
-	public final void delete()
-	{
-		com.mendix.core.Core.delete(context, getMendixObject());
-	}
-
-	/**
-	 * Delete the object using the specified context.
-	 */
-	public final void delete(com.mendix.systemwideinterfaces.core.IContext context)
-	{
-		com.mendix.core.Core.delete(context, getMendixObject());
-	}
 	/**
 	 * @return value of Enabled
 	 */
@@ -237,7 +195,7 @@ public class NativeConfiguration
 	}
 
 	/**
-	 * Set value of Scope
+	 * Get value of Scope
 	 * @param scope
 	 */
 	public final sentry.proxies.ConfigurationScope getScope()
@@ -282,7 +240,7 @@ public class NativeConfiguration
 	}
 
 	/**
-	 * Set value of LogLevel
+	 * Get value of LogLevel
 	 * @param loglevel
 	 */
 	public final sentry.proxies.MendixLogLevel getLogLevel()
@@ -373,17 +331,13 @@ public class NativeConfiguration
 		}
 	}
 
-	/**
-	 * @return the IMendixObject instance of this proxy for use in the Core interface.
-	 */
+	@java.lang.Override
 	public final com.mendix.systemwideinterfaces.core.IMendixObject getMendixObject()
 	{
 		return nativeConfigurationMendixObject;
 	}
 
-	/**
-	 * @return the IContext instance of this proxy, or null if no IContext instance was specified at initialization.
-	 */
+	@java.lang.Override
 	public final com.mendix.systemwideinterfaces.core.IContext getContext()
 	{
 		return context;
@@ -409,21 +363,13 @@ public class NativeConfiguration
 		return getMendixObject().hashCode();
 	}
 
-	/**
-	 * @return String name of this class
-	 */
+  /**
+   * Gives full name ("Module.Entity" name) of the type of the entity.
+   *
+   * @return the name
+   */
 	public static java.lang.String getType()
 	{
 		return entityName;
-	}
-
-	/**
-	 * @return String GUID from this object, format: ID_0000000000
-	 * @deprecated Use getMendixObject().getId().toLong() to get a unique identifier for this object.
-	 */
-	@java.lang.Deprecated
-	public java.lang.String getGUID()
-	{
-		return "ID_" + getMendixObject().getId().toLong();
 	}
 }

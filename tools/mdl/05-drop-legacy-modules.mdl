@@ -1,0 +1,7 @@
+mdl 1;
+-- Phase 3: remove modules replaced or unused after the Atlas_Core migration.
+-- HybridPhone navigation: hybrid apps no longer exist in Mendix 10; its home page lived in Atlas_UI_Resources.
+create or modify navigation HybridPhone home page MyFirstModule.Home_Web;
+DROP MODULE Atlas_UI_Resources;
+-- Not used by Sentry or the test app; an old non-marketplace copy.
+DROP MODULE NativeMobileResources;

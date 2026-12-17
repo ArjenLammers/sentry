@@ -1,0 +1,19 @@
+mdl 1;
+-- Release 2.0.0: Data grid 2 in apps with older Data Widgets (e.g. 2.31.0, the default 10.24.1 template) requires an
+-- attribute on every filterable column. The Actions column gets one; it still shows only its buttons.
+ALTER SNIPPET Sentry.Administration {
+  REPLACE dgUserConfigs WITH {
+    DATAGRID dgUserConfigs (
+      DataSource: DATABASE FROM Sentry.NativeConfiguration WHERE [Scope = 'USER'] SORT BY Sentry.NativeConfiguration_User/Name ASC
+    ) {
+      COLUMN (Caption: 'User', Attribute: Sentry.NativeConfiguration_User/Name)
+      COLUMN (Caption: 'Enabled', Attribute: Enabled) { DROPDOWNFILTER ddfEnabled }
+      COLUMN (Caption: 'DSN', Attribute: DSN) { TEXTFILTER tfDsn (Attribute: DSN) }
+      COLUMN (Caption: 'Configuration', Attribute: Configuration) { TEXTFILTER tfConfiguration (Attribute: Configuration) }
+      COLUMN (Caption: 'Actions', Attribute: DSN, Sortable: false) {
+        ACTIONBUTTON btnEditUserConfig (Caption: 'Edit', Action: SHOW PAGE Sentry.NativeConfiguration_NewEdit(NativeConfiguration = $currentObject))
+        ACTIONBUTTON btnDeleteUserConfig (Caption: 'Delete', Action: DELETE, ButtonStyle: Danger)
+      }
+    }
+  };
+};

@@ -1,5 +1,6 @@
 import { Component, createElement } from "react";
 import * as SentryAPI from "@sentry/react-native";
+import { addLogListener } from "mendix/logging";
 
 if (mx.data) {
     console.info("[Sentry] Init..");
@@ -28,24 +29,26 @@ if (mx.data) {
     });
 }
 
-function logListener(level, message) {
+function logListener(level, logNode, ...args) {
+    const message = args.map(arg => arg instanceof Error ? arg.message : String(arg)).join(", ");
+
     let severity = null;
     switch(level) {
         case "critical":
-            severity = SentryAPI.Severity.Critical;
+            severity = 'fatal';
             break;
         case "error":
             switch (String(window.MENDIXLOGLEVEL)) {
                 case "CRITICAL": return;
             }
-            severity = SentryAPI.Severity.Error;
+            severity = 'error';
             break;
         case "warning":
             switch (String(window.MENDIXLOGLEVEL)) {
                 case "CRITICAL": return;
                 case "ERROR": return;
             }
-            severity = SentryAPI.Severity.Warning;
+            severity = 'warning';
             break;
         case "info":
             switch (String(window.MENDIXLOGLEVEL)) {
@@ -55,7 +58,7 @@ function logListener(level, message) {
                     return;
                 }
             }
-            severity = SentryAPI.Severity.Info;
+            severity = 'info';
             break;
         case "debug":
             switch (String(window.MENDIXLOGLEVEL)) {
@@ -65,7 +68,7 @@ function logListener(level, message) {
                 case "INFO": return;
             }
 
-            severity = SentryAPI.Severity.Debug;
+            severity = 'debug';
             break;
         case "trace":
             switch (String(window.MENDIXLOGLEVEL)) {
@@ -75,11 +78,12 @@ function logListener(level, message) {
                 case "INFO": return;
                 case "DEBUG": return;
             }
-            severity = SentryAPI.Severity.Trace;
+            severity = 'debug';
             break;
         default:
             return;
     }
+
     SentryAPI.captureMessage(message, severity);
 }
 
@@ -111,7 +115,10 @@ function initializeSentry(nativeConfiguration) {
     console.info("[Sentry] Initializing using configuration: ", sentryConfig);
    
     SentryAPI.init(sentryConfig);
+    // replay breadcrumbs added before init (see the AddBreadcrumb action)
+    (globalThis.__mxSentryPendingBreadcrumbs || []).splice(0).forEach(b => SentryAPI.addBreadcrumb(b));
 
+    /*
     if (typeof mx.logger.addHandler !== "undefined") {
         mx.logger.addHandler((level, message) => {
             logListener(level, message);
@@ -131,7 +138,9 @@ function initializeSentry(nativeConfiguration) {
             let result = mx.logger._log.apply(this, arguments);
             return result;
         };
-    }
+    } */
+
+    addLogListener(logListener);
     
     mx._onError = mx.onError;
     mx.onError = function(e) {

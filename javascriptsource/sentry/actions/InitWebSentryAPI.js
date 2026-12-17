@@ -39,67 +39,57 @@ export async function InitWebSentryAPI(configuration) {
 	console.info("[Sentry] Initializing using configuration: ", sentryConfig);
    
     SentryAPI.init(sentryConfig);
-	mx.logger.addHandler((level, message) => {
-        if (message.startsWith("Sentry Logger")) return;
-        let severity = null;
-        switch(String(level)) {
-            case "critical":
-                severity = SentryAPI.Severity.Critical;
-                break;
-            case "error":
-                switch (String(window.MENDIMENDIXLOGLEVEL)) {
-                    case "CRITICAL": return;
-                }
-                severity = SentryAPI.Severity.Error;
-                break;
-            case "warning":
-                switch (String(window.MENDIMENDIXLOGLEVEL)) {
-                    case "CRITICAL": return;
-                    case "ERROR": return;
-                }
-                severity = SentryAPI.Severity.Warning;
-                break;
-            case "info":
-                switch (String(window.MENDIMENDIXLOGLEVEL)) {
-                    case "CRITICAL": return;
-                    case "ERROR": return;
-                    case "WARNING": return;
-                }
-                severity = SentryAPI.Severity.Info;
-                break;
-            case "debug":
-                switch (String(window.MENDIMENDIXLOGLEVEL)) {
-                    case "CRITICAL": return;
-                    case "ERROR": return;
-                    case "WARNING": return;
-                    case "INFO": return;
-                }
-                severity = SentryAPI.Severity.Debug;
-                break;
-            case "trace":
-                switch (String(window.MENDIMENDIXLOGLEVEL)) {
-                    case "CRITICAL": return;
-                    case "ERROR": return;
-                    case "WARNING": return;
-                    case "INFO": return;
-                    case "DEBUG": return;
-                }
-                severity = SentryAPI.Severity.Trace;
-                break;
-            default:
-                alert("[Sentry] Unknown level: " + level);
-                return;
-        }
-        SentryAPI.captureMessage(message, severity);
-    });
-    
-    mx._onError = mx.onError;
-    mx.onError = function(e) {
-        SentryAPI.captureException(e, true);
-        console.info("[Sentry] Exception catched!");
-        mx._onError(e);
+    // replay breadcrumbs added before init (see the AddBreadcrumb action)
+    (globalThis.__mxSentryPendingBreadcrumbs || []).splice(0).forEach(b => SentryAPI.addBreadcrumb(b));
+
+    // Mendix log levels, lowest first; window.MENDIXLOGLEVEL is the threshold
+    const order = ["TRACE", "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"];
+    const severities = { trace: "debug", debug: "debug", info: "info", warning: "warning", error: "error", critical: "fatal" };
+    const forward = (level, message) => {
+        level = String(level).toLowerCase();
+        message = String(message);
+        if (message.startsWith("Sentry Logger") || message.startsWith("[Sentry]")) return;
+        if (!severities[level]) return;
+        const threshold = order.indexOf(String(window.MENDIXLOGLEVEL).toUpperCase());
+        if (order.indexOf(level.toUpperCase()) < (threshold < 0 ? order.indexOf("WARNING") : threshold)) return;
+        SentryAPI.captureMessage(message, severities[level]);
+    };
+
+    if (mx.logger && typeof mx.logger.addHandler === "function") {
+        // Dojo client
+        mx.logger.addHandler((level, message) => forward(level, message));
+    } else if (mx.logger) {
+        // React client: mx.logger has no handler API, so wrap its methods. This captures client errors (failed
+        // actions) and logging by JavaScript actions and widgets. Nanoflow log activities do not pass through
+        // mx.logger, and only reach the runtime log in developer mode (Studio Pro dev tools
+        // connection); use the Sentry.CaptureMessage action for messages that must arrive in production.
+        [["trace", "trace"], ["debug", "debug"], ["info", "info"], ["warn", "warning"], ["error", "error"], ["critical", "critical"]]
+            .forEach(([method, level]) => {
+                const original = mx.logger[method];
+                if (typeof original !== "function" || original.sentryWrapped) return; // init runs on every page load
+                const wrapped = function (...args) {
+                    try {
+                        forward(level, args.map(a => (a instanceof Error ? a.message : String(a))).join(" "));
+                    } catch (e) {
+                        // never break the client's logging
+                    }
+                    return original.apply(this, args);
+                };
+                wrapped.sentryWrapped = true;
+                mx.logger[method] = wrapped;
+            });
     }
-    
+
+    if (typeof mx.onError === "function" && !mx.onError.sentryWrapped) {
+        // Dojo client only; the React client reports failed actions through mx.logger.error (see above)
+        const originalOnError = mx.onError;
+        mx.onError = function (e) {
+            SentryAPI.captureException(e);
+            return originalOnError.apply(this, arguments);
+        };
+        mx.onError.sentryWrapped = true;
+    }
+
     console.info("[Sentry] Initialized..");
 
 	// END USER CODE

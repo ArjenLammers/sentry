@@ -6,29 +6,27 @@ package sentry.proxies;
 
 public enum SentryLevel
 {
-	INFO(new java.lang.String[][] { new java.lang.String[] { "en_US", "Info" } }),
-	DEBUG(new java.lang.String[][] { new java.lang.String[] { "en_US", "Debug" } }),
-	WARNING(new java.lang.String[][] { new java.lang.String[] { "en_US", "Warning" } }),
-	ERROR(new java.lang.String[][] { new java.lang.String[] { "en_US", "Error" } }),
-	FATAL(new java.lang.String[][] { new java.lang.String[] { "en_US", "Fatal" } });
+	INFO("a01bc6fa-332b-4a75-b378-f223b1128e2e"),
+	DEBUG("e25a20d0-0c44-4f83-8fc9-8bca4183c524"),
+	WARNING("8e5f0e98-6571-4118-9b26-f67ab3557aa3"),
+	ERROR("f62ff6f9-58ee-4b97-8bbe-069b14894871"),
+	FATAL("a212dfb0-545c-4df6-a285-224031cfc5d2");
 
-	private final java.util.Map<java.lang.String, java.lang.String> captions;
-
-	private SentryLevel(java.lang.String[][] captionStrings)
+	private final java.lang.String i18nCaptionKey;
+	
+	private SentryLevel(java.lang.String i18nCaptionKey)
 	{
-		this.captions = new java.util.HashMap<>();
-		for (java.lang.String[] captionString : captionStrings) {
-			captions.put(captionString[0], captionString[1]);
-		}
+		this.i18nCaptionKey = i18nCaptionKey;
 	}
 
 	public java.lang.String getCaption(java.lang.String languageCode)
 	{
-		return captions.getOrDefault(languageCode, "en_US");
+		String caption = com.mendix.core.Core.getInternationalizedString(languageCode, i18nCaptionKey);
+		return caption.isEmpty() ? getCaption() : caption;
 	}
 
 	public java.lang.String getCaption()
 	{
-		return captions.get("en_US");
+		return com.mendix.core.Core.getInternationalizedString("en_US", i18nCaptionKey);
 	}
 }

@@ -4,7 +4,7 @@
 
 package sentry.proxies;
 
-public class RuntimeConfiguration
+public class RuntimeConfiguration implements com.mendix.systemwideinterfaces.core.IEntityProxy
 {
 	private final com.mendix.systemwideinterfaces.core.IMendixObject runtimeConfigurationMendixObject;
 
@@ -26,7 +26,6 @@ public class RuntimeConfiguration
 		Debug("Debug"),
 		Environment("Environment"),
 		SampleRate("SampleRate"),
-		TracesSampleRate("TracesSampleRate"),
 		AttachStacktrace("AttachStacktrace"),
 		DiagnosticLevel("DiagnosticLevel"),
 		LogLevel("LogLevel");
@@ -55,21 +54,12 @@ public class RuntimeConfiguration
 		if (runtimeConfigurationMendixObject == null) {
 			throw new java.lang.IllegalArgumentException("The given object cannot be null.");
 		}
-		if (!com.mendix.core.Core.isSubClassOf(entityName, runtimeConfigurationMendixObject.getType())) {
+		if (!runtimeConfigurationMendixObject.isInstanceOf(entityName)) {
 			throw new java.lang.IllegalArgumentException(String.format("The given object is not a %s", entityName));
 		}	
 
 		this.runtimeConfigurationMendixObject = runtimeConfigurationMendixObject;
 		this.context = context;
-	}
-
-	/**
-	 * @deprecated Use 'RuntimeConfiguration.load(IContext, IMendixIdentifier)' instead.
-	 */
-	@java.lang.Deprecated
-	public static sentry.proxies.RuntimeConfiguration initialize(com.mendix.systemwideinterfaces.core.IContext context, com.mendix.systemwideinterfaces.core.IMendixIdentifier mendixIdentifier) throws com.mendix.core.CoreException
-	{
-		return sentry.proxies.RuntimeConfiguration.load(context, mendixIdentifier);
 	}
 
 	/**
@@ -99,39 +89,6 @@ public class RuntimeConfiguration
 			.collect(java.util.stream.Collectors.toList());
 	}
 
-	/**
-	 * Commit the changes made on this proxy object.
-	 * @throws com.mendix.core.CoreException
-	 */
-	public final void commit() throws com.mendix.core.CoreException
-	{
-		com.mendix.core.Core.commit(context, getMendixObject());
-	}
-
-	/**
-	 * Commit the changes made on this proxy object using the specified context.
-	 * @throws com.mendix.core.CoreException
-	 */
-	public final void commit(com.mendix.systemwideinterfaces.core.IContext context) throws com.mendix.core.CoreException
-	{
-		com.mendix.core.Core.commit(context, getMendixObject());
-	}
-
-	/**
-	 * Delete the object.
-	 */
-	public final void delete()
-	{
-		com.mendix.core.Core.delete(context, getMendixObject());
-	}
-
-	/**
-	 * Delete the object using the specified context.
-	 */
-	public final void delete(com.mendix.systemwideinterfaces.core.IContext context)
-	{
-		com.mendix.core.Core.delete(context, getMendixObject());
-	}
 	/**
 	 * @return value of Enabled
 	 */
@@ -349,42 +306,6 @@ public class RuntimeConfiguration
 	}
 
 	/**
-	 * @return value of TracesSampleRate
-	 */
-	public final java.math.BigDecimal getTracesSampleRate()
-	{
-		return getTracesSampleRate(getContext());
-	}
-
-	/**
-	 * @param context
-	 * @return value of TracesSampleRate
-	 */
-	public final java.math.BigDecimal getTracesSampleRate(com.mendix.systemwideinterfaces.core.IContext context)
-	{
-		return (java.math.BigDecimal) getMendixObject().getValue(context, MemberNames.TracesSampleRate.toString());
-	}
-
-	/**
-	 * Set value of TracesSampleRate
-	 * @param tracessamplerate
-	 */
-	public final void setTracesSampleRate(java.math.BigDecimal tracessamplerate)
-	{
-		setTracesSampleRate(getContext(), tracessamplerate);
-	}
-
-	/**
-	 * Set value of TracesSampleRate
-	 * @param context
-	 * @param tracessamplerate
-	 */
-	public final void setTracesSampleRate(com.mendix.systemwideinterfaces.core.IContext context, java.math.BigDecimal tracessamplerate)
-	{
-		getMendixObject().setValue(context, MemberNames.TracesSampleRate.toString(), tracessamplerate);
-	}
-
-	/**
 	 * @return value of AttachStacktrace
 	 */
 	public final java.lang.Boolean getAttachStacktrace()
@@ -421,7 +342,7 @@ public class RuntimeConfiguration
 	}
 
 	/**
-	 * Set value of DiagnosticLevel
+	 * Get value of DiagnosticLevel
 	 * @param diagnosticlevel
 	 */
 	public final sentry.proxies.SentryLevel getDiagnosticLevel()
@@ -466,7 +387,7 @@ public class RuntimeConfiguration
 	}
 
 	/**
-	 * Set value of LogLevel
+	 * Get value of LogLevel
 	 * @param loglevel
 	 */
 	public final sentry.proxies.MendixLogLevel getLogLevel()
@@ -510,17 +431,13 @@ public class RuntimeConfiguration
 		}
 	}
 
-	/**
-	 * @return the IMendixObject instance of this proxy for use in the Core interface.
-	 */
+	@java.lang.Override
 	public final com.mendix.systemwideinterfaces.core.IMendixObject getMendixObject()
 	{
 		return runtimeConfigurationMendixObject;
 	}
 
-	/**
-	 * @return the IContext instance of this proxy, or null if no IContext instance was specified at initialization.
-	 */
+	@java.lang.Override
 	public final com.mendix.systemwideinterfaces.core.IContext getContext()
 	{
 		return context;
@@ -546,21 +463,13 @@ public class RuntimeConfiguration
 		return getMendixObject().hashCode();
 	}
 
-	/**
-	 * @return String name of this class
-	 */
+  /**
+   * Gives full name ("Module.Entity" name) of the type of the entity.
+   *
+   * @return the name
+   */
 	public static java.lang.String getType()
 	{
 		return entityName;
-	}
-
-	/**
-	 * @return String GUID from this object, format: ID_0000000000
-	 * @deprecated Use getMendixObject().getId().toLong() to get a unique identifier for this object.
-	 */
-	@java.lang.Deprecated
-	public java.lang.String getGUID()
-	{
-		return "ID_" + getMendixObject().getId().toLong();
 	}
 }

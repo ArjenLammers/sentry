@@ -6,26 +6,24 @@ package sentry.proxies;
 
 public enum ConfigurationScope
 {
-	GENERIC(new java.lang.String[][] { new java.lang.String[] { "en_US", "Generic" } }),
-	USER(new java.lang.String[][] { new java.lang.String[] { "en_US", "User" } });
+	GENERIC("cb1d9815-65dd-4b5a-846a-85c6b16843b3"),
+	USER("e49ef69b-6118-4a8d-82b0-aa5925414f09");
 
-	private final java.util.Map<java.lang.String, java.lang.String> captions;
-
-	private ConfigurationScope(java.lang.String[][] captionStrings)
+	private final java.lang.String i18nCaptionKey;
+	
+	private ConfigurationScope(java.lang.String i18nCaptionKey)
 	{
-		this.captions = new java.util.HashMap<>();
-		for (java.lang.String[] captionString : captionStrings) {
-			captions.put(captionString[0], captionString[1]);
-		}
+		this.i18nCaptionKey = i18nCaptionKey;
 	}
 
 	public java.lang.String getCaption(java.lang.String languageCode)
 	{
-		return captions.getOrDefault(languageCode, "en_US");
+		String caption = com.mendix.core.Core.getInternationalizedString(languageCode, i18nCaptionKey);
+		return caption.isEmpty() ? getCaption() : caption;
 	}
 
 	public java.lang.String getCaption()
 	{
-		return captions.get("en_US");
+		return com.mendix.core.Core.getInternationalizedString("en_US", i18nCaptionKey);
 	}
 }

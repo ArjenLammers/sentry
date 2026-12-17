@@ -1,0 +1,14 @@
+mdl 1;
+-- Release 2.0.0: configuration defaults without performance tracing and without the old test server DSN.
+ALTER ENTITY Sentry.WebConfiguration DROP DEFAULT ON ATTRIBUTE DSN;
+ALTER ENTITY Sentry.WebConfiguration MODIFY ATTRIBUTE Configuration: String(unlimited) DEFAULT '{
+"environment": "dev",
+"debug": false,
+"sampleRate": 1.0
+}';
+ALTER ENTITY Sentry.NativeConfiguration DROP DEFAULT ON ATTRIBUTE DSN;
+ALTER ENTITY Sentry.NativeConfiguration MODIFY ATTRIBUTE Configuration: String(unlimited) DEFAULT '{
+"environment": "dev",
+"debug": false,
+"sampleRate": 1.0
+}';

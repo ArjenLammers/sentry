@@ -1,0 +1,12 @@
+{
+  "name": "sentry-module-e2e",
+  "private": true,
+  "description": "E2E tests and evidence capture for the Mendix Sentry module",
+  "type": "module",
+  "scripts": {
+    "evidence": "node sentry-evidence.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

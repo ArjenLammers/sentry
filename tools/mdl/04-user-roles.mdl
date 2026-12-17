@@ -1,0 +1,12 @@
+mdl 1;
+-- Phase 3: grant the module roles of Atlas_Core and Data Widgets (installed for 10.24).
+create or modify user role Administrator (
+  ModuleRoles: (System.Administrator, MyFirstModule.Administrator, MyFirstModule.User, Sentry.Administrator,
+                Administration.Administrator, Atlas_Core.Administrator, Atlas_Core.User, DataWidgets.User),
+  ManageAllRoles: true,
+  CheckSecurity: true
+);
+create or modify user role User (
+  ModuleRoles: (System.User, MyFirstModule.User, Sentry.User, Administration.User, Atlas_Core.User, DataWidgets.User),
+  CheckSecurity: true
+);

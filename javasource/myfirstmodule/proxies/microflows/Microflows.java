@@ -4,35 +4,54 @@
 
 package myfirstmodule.proxies.microflows;
 
-import java.util.HashMap;
-import java.util.Map;
 import com.mendix.core.Core;
 import com.mendix.systemwideinterfaces.core.IContext;
 
-public class Microflows
+public final class Microflows
 {
 	/**
-	 * @deprecated
-	 * The default constructor of the Microflows class should not be used.
-	 * Use the static microflow invocation methods instead.
+	 * Private constructor to prevent instantiation of this class. 
 	 */
-	@java.lang.Deprecated(since = "9.12", forRemoval = true)
-	public Microflows() {}
+	private Microflows() {}
 
 	// These are the microflows for the MyFirstModule module
+	public static com.mendix.core.actionmanagement.MicroflowCallBuilder aCT_SetRuntimeRunTagBuilder(
+		java.lang.String _runId
+	)
+	{
+		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("MyFirstModule.ACT_SetRuntimeRunTag");
+		builder = builder.withParam("RunId", _runId);
+		return builder;
+	}
+
+	public static void aCT_SetRuntimeRunTag(
+		IContext context,
+		java.lang.String _runId
+	)
+	{
+		aCT_SetRuntimeRunTagBuilder(
+				_runId
+			)
+			.execute(context);
+	}
+	public static com.mendix.core.actionmanagement.MicroflowCallBuilder iVK_LogMessagesBuilder()
+	{
+		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("MyFirstModule.IVK_LogMessages");
+		return builder;
+	}
+
 	public static void iVK_LogMessages(IContext context)
 	{
-		Map<java.lang.String, Object> params = new HashMap<>();
-		Core.microflowCall("MyFirstModule.IVK_LogMessages").withParams(params).execute(context);
+		iVK_LogMessagesBuilder().execute(context);
 	}
-	public static void iVK_PerformanceError(IContext context)
+	public static com.mendix.core.actionmanagement.MicroflowCallBuilder iVK_ThrowRuntimeErrorBuilder()
 	{
-		Map<java.lang.String, Object> params = new HashMap<>();
-		Core.microflowCall("MyFirstModule.IVK_PerformanceError").withParams(params).execute(context);
+		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("MyFirstModule.IVK_ThrowRuntimeError");
+		return builder;
 	}
-	public static void iVK_PerformanceTest(IContext context)
+
+	public static void iVK_ThrowRuntimeError(IContext context)
 	{
-		Map<java.lang.String, Object> params = new HashMap<>();
-		Core.microflowCall("MyFirstModule.IVK_PerformanceTest").withParams(params).execute(context);
+		iVK_ThrowRuntimeErrorBuilder().execute(context);
 	}
 }
