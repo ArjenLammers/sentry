@@ -28,7 +28,8 @@ public class RuntimeConfiguration implements com.mendix.systemwideinterfaces.cor
 		SampleRate("SampleRate"),
 		AttachStacktrace("AttachStacktrace"),
 		DiagnosticLevel("DiagnosticLevel"),
-		LogLevel("LogLevel");
+		LogLevel("LogLevel"),
+		TracesSampleRate("TracesSampleRate");
 
 		private final java.lang.String metaName;
 
@@ -429,6 +430,42 @@ public class RuntimeConfiguration implements com.mendix.systemwideinterfaces.cor
 		} else {
 			getMendixObject().setValue(context, MemberNames.LogLevel.toString(), null);
 		}
+	}
+
+	/**
+	 * @return value of TracesSampleRate
+	 */
+	public final java.math.BigDecimal getTracesSampleRate()
+	{
+		return getTracesSampleRate(getContext());
+	}
+
+	/**
+	 * @param context
+	 * @return value of TracesSampleRate
+	 */
+	public final java.math.BigDecimal getTracesSampleRate(com.mendix.systemwideinterfaces.core.IContext context)
+	{
+		return (java.math.BigDecimal) getMendixObject().getValue(context, MemberNames.TracesSampleRate.toString());
+	}
+
+	/**
+	 * Set value of TracesSampleRate
+	 * @param tracessamplerate
+	 */
+	public final void setTracesSampleRate(java.math.BigDecimal tracessamplerate)
+	{
+		setTracesSampleRate(getContext(), tracessamplerate);
+	}
+
+	/**
+	 * Set value of TracesSampleRate
+	 * @param context
+	 * @param tracessamplerate
+	 */
+	public final void setTracesSampleRate(com.mendix.systemwideinterfaces.core.IContext context, java.math.BigDecimal tracessamplerate)
+	{
+		getMendixObject().setValue(context, MemberNames.TracesSampleRate.toString(), tracessamplerate);
 	}
 
 	@java.lang.Override

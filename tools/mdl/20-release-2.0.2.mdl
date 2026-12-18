@@ -1,0 +1,8 @@
+mdl 1;
+-- Patch release 2.0.2: performance actions back (18-performance-actions.mdl). Module version and the "__Version x"
+-- folder that shows it in the App Explorer. MDL can't create an empty folder or rename one: MOVE creates the folder,
+-- the document goes back, the old one is dropped. The native widget is unchanged and stays 2.0.0 (as in 2.0.1).
+ALTER MODULE Sentry SET (Version: '2.0.2');
+MOVE SNIPPET Sentry.Administration TO FOLDER '__Version 2.0.2';
+MOVE SNIPPET Sentry.Administration TO FOLDER '_USE_ME';
+DROP FOLDER '__Version 2.0.1' IN Sentry;

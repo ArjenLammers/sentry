@@ -1,0 +1,357 @@
+mdl 1;
+-- Release 2.0.2: the performance (tracing) actions are back. Apps built on 1.x still call them; since 2.0.0 their
+-- calls were broken references. Same names, folders, parameters and toolbox captions as 1.4, so existing calls
+-- resolve again without changes. Reference: release 1.4 (commit 08ae23f). See docs/MIGRATION_PLAN.md §1.1.
+-- This branch keeps the old SDKs: browser 7.52 / React Native 5.5 (startTransaction), Java 4.3 (startTransaction).
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Runtime (Java). The open transactions and children live on a stack in the request context (IContext.getData()),
+-- like in 1.4. A transaction is only sent when RuntimeConfiguration.TracesSampleRate is set (> 0).
+-- Calls without a matching start now log a warning instead of failing the microflow (1.4: CoreException /
+-- EmptyStackException), so monitoring never breaks a business flow.
+-- ---------------------------------------------------------------------------------------------------------------
+
+/**
+ * Starts a Sentry transaction on the runtime. Finish it with Performance - Finish Transaction in the same request.
+ * Only sent when the runtime configuration has a traces sample rate.
+ */
+CREATE OR MODIFY JAVA ACTION Sentry.Runtime_StartTransaction FOLDER '_USE_ME/Runtime'(
+  name: String NOT NULL,
+  op: String NOT NULL
+) RETURNS Void
+EXPOSED AS 'Performance - Start Transaction' IN 'Sentry (Runtime)'
+AS $$
+import java.util.Stack;
+import com.mendix.systemwideinterfaces.core.ISession;
+import io.sentry.ITransaction;
+import io.sentry.Sentry;
+import sentry.impl.SentryConstants;
+@SuppressWarnings("unchecked")
+Stack<ITransaction> transactions = (Stack<ITransaction>) getContext().getData()
+		.computeIfAbsent(SentryConstants.TRANSACTION_KEY, key -> new Stack<ITransaction>());
+
+ITransaction transaction = Sentry.startTransaction(name, op);
+ISession session = getContext().getSession();
+if (session != null) {
+	try {
+		transaction.setTag("username", session.getUserName());
+	} catch (Exception e) {
+		// no user (e.g. a scheduled event): no tag
+	}
+}
+transactions.push(transaction);
+return null;
+$$;
+
+/**
+ * Starts a child (span) of the transaction started last in this request.
+ */
+CREATE OR MODIFY JAVA ACTION Sentry.Runtime_StartChild FOLDER '_USE_ME/Runtime'(
+  op: String NOT NULL,
+  description: String NOT NULL
+) RETURNS Void
+EXPOSED AS 'Performance - Start Child' IN 'Sentry (Runtime)'
+AS $$
+import java.util.Stack;
+import com.mendix.core.Core;
+import io.sentry.ISpan;
+import io.sentry.ITransaction;
+import sentry.impl.SentryConstants;
+@SuppressWarnings("unchecked")
+Stack<ITransaction> transactions = (Stack<ITransaction>) getContext().getData().get(SentryConstants.TRANSACTION_KEY);
+if (transactions == null || transactions.isEmpty()) {
+	Core.getLogger(SentryConstants.LOGNODE).warn("Performance - Start Child '" + op + "': start a Sentry transaction first.");
+	return null;
+}
+@SuppressWarnings("unchecked")
+Stack<ISpan> children = (Stack<ISpan>) getContext().getData()
+		.computeIfAbsent(SentryConstants.CHILD_KEY, key -> new Stack<ISpan>());
+children.push(transactions.peek().startChild(op, description));
+return null;
+$$;
+
+/**
+ * Finishes the child started last in this request; status internal_error when didError is true, else ok.
+ */
+CREATE OR MODIFY JAVA ACTION Sentry.Runtime_FinishChild FOLDER '_USE_ME/Runtime'(
+  didError: Boolean NOT NULL
+) RETURNS Void
+EXPOSED AS 'Performance - Finish Child' IN 'Sentry (Runtime)'
+AS $$
+import java.util.Stack;
+import com.mendix.core.Core;
+import io.sentry.ISpan;
+import io.sentry.SpanStatus;
+import sentry.impl.SentryConstants;
+@SuppressWarnings("unchecked")
+Stack<ISpan> children = (Stack<ISpan>) getContext().getData().get(SentryConstants.CHILD_KEY);
+if (children == null || children.isEmpty()) {
+	Core.getLogger(SentryConstants.LOGNODE).warn("Performance - Finish Child: start a Sentry child first.");
+	return null;
+}
+children.pop().finish(Boolean.TRUE.equals(didError) ? SpanStatus.INTERNAL_ERROR : SpanStatus.OK);
+return null;
+$$;
+
+/**
+ * Finishes the transaction started last in this request and sends it to Sentry (when sampled);
+ * status internal_error when didError is true, else ok.
+ */
+CREATE OR MODIFY JAVA ACTION Sentry.Runtime_FinishTransaction FOLDER '_USE_ME/Runtime'(
+  didError: Boolean NOT NULL
+) RETURNS Void
+EXPOSED AS 'Performance - Finish Transaction' IN 'Sentry (Runtime)'
+AS $$
+import java.util.Stack;
+import com.mendix.core.Core;
+import io.sentry.ITransaction;
+import io.sentry.SpanStatus;
+import sentry.impl.SentryConstants;
+@SuppressWarnings("unchecked")
+Stack<ITransaction> transactions = (Stack<ITransaction>) getContext().getData().get(SentryConstants.TRANSACTION_KEY);
+if (transactions == null || transactions.isEmpty()) {
+	Core.getLogger(SentryConstants.LOGNODE).warn("Performance - Finish Transaction: start a Sentry transaction first.");
+	return null;
+}
+transactions.pop().finish(Boolean.TRUE.equals(didError) ? SpanStatus.INTERNAL_ERROR : SpanStatus.OK);
+return null;
+$$;
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Client (JavaScript, web and native). Transactions and children are kept by id in a registry on globalThis,
+-- like in 1.4 (window.sentryTransactions). Only sent when the Web/Native configuration JSON has a
+-- "tracesSampleRate". The SDK imports are in the EXTRA CODE section of each .js file.
+-- ---------------------------------------------------------------------------------------------------------------
+
+/**
+ * Starts a Sentry transaction in the client and returns its id, for Performance - Start child / Finish transaction.
+ * Only sent when the configuration JSON has a tracesSampleRate.
+ */
+CREATE OR MODIFY JAVASCRIPT ACTION Sentry.StartTransaction FOLDER '_USE_ME/Client/Performance'(name: String NOT NULL, op: String NOT NULL)
+  RETURNS Integer AS $ReturnValueName
+  EXPOSED AS 'Performance - Start transaction' IN 'Sentry (Web/Desktop/Native)'
+  PLATFORM All
+AS $$
+	var SentryAPI = null;
+	if (navigator && navigator.product === "ReactNative" && !navigator.geolocation) {
+		SentryAPI = SentryRNAPI;
+	} else {
+		SentryAPI = SentryWebAPI;
+	}
+	// SDK 7: startTransaction needs the tracing extensions (1.4 got them by importing @sentry/tracing)
+	if (SentryAPI.addTracingExtensions) SentryAPI.addTracingExtensions();
+	const registry = (globalThis.__mxSentryPerformance = globalThis.__mxSentryPerformance || { nextId: 1, transactions: {}, children: {} });
+	const id = registry.nextId++;
+	registry.transactions[id] = SentryAPI.startTransaction({ name: name, op: op });
+	return new Big(id);
+$$;
+
+/**
+ * Starts a child (span) of a transaction and returns its id, for Performance - Finish child.
+ */
+CREATE OR MODIFY JAVASCRIPT ACTION Sentry.StartChild FOLDER '_USE_ME/Client/Performance'(transactionId: Integer NOT NULL, op: String NOT NULL, description: String NOT NULL)
+  RETURNS Integer AS $ReturnValueName
+  EXPOSED AS 'Performance - Start child' IN 'Sentry (Web/Desktop/Native)'
+  PLATFORM All
+AS $$
+	const registry = (globalThis.__mxSentryPerformance = globalThis.__mxSentryPerformance || { nextId: 1, transactions: {}, children: {} });
+	const transaction = registry.transactions[String(transactionId)];
+	if (!transaction) {
+		console.warn("[Sentry] Unable to start child '" + op + "': transaction " + transactionId + " was not found.");
+		return undefined;
+	}
+	const id = registry.nextId++;
+	registry.children[id] = transaction.startChild({ op: op, description: description });
+	return new Big(id);
+$$;
+
+/**
+ * Finishes a child started with Performance - Start child.
+ */
+CREATE OR MODIFY JAVASCRIPT ACTION Sentry.FinishChild FOLDER '_USE_ME/Client/Performance'(childId: Integer NOT NULL)
+  RETURNS Void AS $ReturnValueName
+  EXPOSED AS 'Performance - Finish child' IN 'Sentry (Web/Desktop/Native)'
+  PLATFORM All
+AS $$
+	const registry = globalThis.__mxSentryPerformance;
+	const child = registry && registry.children[String(childId)];
+	if (!child) {
+		console.warn("[Sentry] Expected to finish child " + childId + " but it wasn't found.");
+		return;
+	}
+	child.finish();
+	delete registry.children[String(childId)];
+$$;
+
+/**
+ * Finishes a transaction started with Performance - Start transaction and sends it to Sentry (when sampled).
+ */
+CREATE OR MODIFY JAVASCRIPT ACTION Sentry.FinishTransaction FOLDER '_USE_ME/Client/Performance'(transactionId: Integer NOT NULL)
+  RETURNS Void AS $ReturnValueName
+  EXPOSED AS 'Performance - Finish transaction' IN 'Sentry (Web/Desktop/Native)'
+  PLATFORM All
+AS $$
+	const registry = globalThis.__mxSentryPerformance;
+	const transaction = registry && registry.transactions[String(transactionId)];
+	if (!transaction) {
+		console.warn("[Sentry] Expected to finish transaction " + transactionId + " but it wasn't found.");
+		return;
+	}
+	transaction.finish();
+	delete registry.transactions[String(transactionId)];
+$$;
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Example nanoflow of 1.4 (Example/Synchronization): measures a synchronization in a native app.
+-- ---------------------------------------------------------------------------------------------------------------
+CREATE OR MODIFY NANOFLOW Sentry.Synchronization ()
+FOLDER 'Example'
+BEGIN
+  $StartupTransaction = CALL JAVASCRIPT ACTION Sentry.StartTransaction(name = 'Performance test', op = 'perf-test');
+  $ChildId = CALL JAVASCRIPT ACTION Sentry.StartChild(transactionId = $StartupTransaction, op = 'sync', description = 'Synchronize everything');
+  SYNCHRONIZE ALL;
+  $ReturnValueName = CALL JAVASCRIPT ACTION Sentry.FinishChild(childId = $ChildId);
+  $ChildId2 = CALL JAVASCRIPT ACTION Sentry.StartChild(transactionId = $StartupTransaction, op = 'evaluate-users', description = 'Evaluate users');
+  RETRIEVE $UserList FROM System.User;
+  $ReturnValueName = CALL JAVASCRIPT ACTION Sentry.FinishChild(childId = $ChildId2);
+  $ReturnValueName = CALL JAVASCRIPT ACTION Sentry.FinishTransaction(transactionId = $StartupTransaction);
+  RETURN;
+END;
+-- 1.4 had no allowed role (only callable from flows with security off); needed once a page or nanoflow uses it
+GRANT EXECUTE ON NANOFLOW Sentry.Synchronization TO Sentry.User, Sentry.Administrator;
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Runtime traces sample rate (1.4: RuntimeConfiguration.TracesSampleRate), back in the Administration snippet in
+-- the empty row the 2.0.0 removal left behind (between Sample rate and Attach stacktrace).
+-- ---------------------------------------------------------------------------------------------------------------
+ALTER ENTITY Sentry.RuntimeConfiguration ADD ATTRIBUTE
+  /** Configures the sample rate as a percentage of transactions to be sent in the range of 0.0 to 1.0. if 1.0 is set it means that 100% of transactions are sent. If set to 0.1 only 10% of transactions will be sent. Transactions are picked randomly. Default is null (disabled) */
+  TracesSampleRate: Decimal;
+GRANT READ *, WRITE * ON ENTITY Sentry.RuntimeConfiguration TO Sentry.Administrator;
+
+-- Rows have no name in MDL, so the whole layout grid is replaced (content as DESCRIBEd on 2026-12-18, plus the row).
+ALTER SNIPPET Sentry.Administration {
+  REPLACE layoutGrid1 WITH {
+    layoutgrid layoutGrid1 {
+      row {
+        column (DesktopWidth: AutoFill) {
+          dynamictext text12 (
+            Content: 'Configuration of the Sentry SDK running on the Mendix Runtime',
+            RenderMode: H1
+          )
+        }
+      }
+      row {
+        column (DesktopWidth: AutoFill) {
+          dynamictext text1 (
+            Content: 'Changing any of these values requires a restart to take effect.',
+            RenderMode: H2,
+            DesignProperties: ('Color': 'Brand Warning')
+          )
+        }
+      }
+      row {
+        column (DesktopWidth: 3) {
+          radiobuttons radioButtons1 (Label: 'Enabled', Attribute: Enabled)
+        }
+        column (DesktopWidth: 9) {
+        }
+      }
+      row {
+        column (DesktopWidth: 3) {
+          textbox textBox1 (Label: 'DSN', Attribute: DSN)
+        }
+        column (DesktopWidth: 9) {
+          dynamictext text2 (
+            Content: 'The DSN tells the SDK where to send the events to. If this value is not provided, the SDK will just not send any events.'
+          )
+        }
+      }
+      row {
+        column (DesktopWidth: 3) {
+          radiobuttons radioButtons2 (Label: 'Redirect mendix log', Attribute: RedirectMendixLog)
+        }
+        column (DesktopWidth: 9) {
+          dynamictext text3 (Content: 'Fetches the Mendix logging and sends it to Sentry.')
+        }
+      }
+      row (Visible: RedirectMendixLog in (true)) {
+        column (DesktopWidth: 3) {
+          combobox cbRuntimeLogLevel (Label: 'Log level', Attribute: LogLevel)
+        }
+        column (DesktopWidth: 9) {
+          dynamictext text17 (Content: 'The minimum level of log messages before they''re sent to Sentry.')
+        }
+      }
+      row {
+        column (DesktopWidth: 3) {
+          combobox cbDiagnosticLevel (Label: 'Diagnostic level', Attribute: DiagnosticLevel)
+        }
+        column (DesktopWidth: 9) {
+          dynamictext text9 (
+            Content: 'Sets the minimum LogLevel if null, it uses the default min. LogLevel Default is DEBUG'
+          )
+        }
+      }
+      row {
+        column (DesktopWidth: 3) {
+          radiobuttons radioButtons3 (Label: 'Debug', Attribute: Debug)
+        }
+        column (DesktopWidth: 9) {
+          dynamictext text4 (
+            Content: 'Turns debug mode on or off. If debug is enabled SDK will attempt to print out useful debugging information if something goes wrong. Default is disabled.'
+          )
+        }
+      }
+      row {
+        column (DesktopWidth: 3) {
+          textbox textBox2 (Label: 'Environment', Attribute: Environment)
+        }
+        column (DesktopWidth: 9) {
+          dynamictext text5 (
+            Content: 'Sets the environment. This string is freeform and not set by default. A release can be associated with more than one environment to separate them in the UI Think staging vs prod or similar.'
+          )
+        }
+      }
+      row {
+        column (DesktopWidth: 3) {
+          textbox textBox3 (Label: 'Sample rate', Attribute: SampleRate)
+        }
+        column (DesktopWidth: 9) {
+          dynamictext text6 (
+            Content: 'Configures the sample rate as a percentage of events to be sent in the range of 0.0 to 1.0. if 1.0 is set it means that 100% of events are sent. If set to 0.1 only 10% of events will be sent. Events are picked randomly. Default is null (disabled)'
+          )
+        }
+      }
+      row {
+        column (DesktopWidth: 3) {
+          textbox textBox4 (Label: 'Traces sample rate', Attribute: TracesSampleRate)
+        }
+        column (DesktopWidth: 9) {
+          dynamictext text7 (
+            Content: 'Configures the sample rate as a percentage of transactions to be sent in the range of 0.0 to 1.0. if 1.0 is set it means that 100% of transactions are sent. If set to 0.1 only 10% of transactions will be sent. Transactions are picked randomly. Default is null (disabled). Used by the Performance actions (Sentry (Runtime) in the toolbox).'
+          )
+        }
+      }
+      row {
+        column (DesktopWidth: 3) {
+          radiobuttons radioButtons4 (Label: 'Attach stacktrace', Attribute: AttachStacktrace)
+        }
+        column (DesktopWidth: 9) {
+          dynamictext text8 (
+            Content: 'When enabled, stack traces are automatically attached to all threads logged. Stack traces are always attached to exceptions but when this is set stack traces are also sent with threads. If no threads are logged, we log the current thread automatically.'
+          )
+        }
+      }
+      row {
+        column (DesktopWidth: AutoFill) {
+          actionbutton actionButton1 (
+            Caption: 'Save',
+            Action: call microflow Sentry.IVK_SaveRuntimeConfiguration,
+            ButtonStyle: Success
+          )
+        }
+      }
+    }
+  };
+};
