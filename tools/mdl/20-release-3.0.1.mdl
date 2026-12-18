@@ -1,0 +1,9 @@
+mdl 1;
+-- Patch release 3.0.1: performance actions back (18-performance-actions.mdl) and "tracesSampleRate" allowed again in the
+-- Web/Native configuration JSON (widget 3.0.1). Module version and the "__Version x" folder that shows it in the App
+-- Explorer. MDL can't create an empty folder or rename one: MOVE creates the folder, the document goes back, the old
+-- one is dropped.
+ALTER MODULE Sentry SET (Version: '3.0.1');
+MOVE SNIPPET Sentry.Administration TO FOLDER '__Version 3.0.1';
+MOVE SNIPPET Sentry.Administration TO FOLDER '_USE_ME';
+DROP FOLDER '__Version 3.0.0' IN Sentry;

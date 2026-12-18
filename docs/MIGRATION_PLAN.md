@@ -30,6 +30,8 @@ It is accompanied by the native widget `mendix.Sentry.mpk`, built with `npm run 
 
 ### 1.1 Scope decision: performance functionality is removed
 
+> **Reversed on 2026-12-18** (user): the performance actions come back in **2.0.2** and **3.0.1**, see [Phase 10](#phase-10-performance-actions-back-202-and-301). The text below is the 2.0.0 decision as it was made.
+
 The module's performance (tracing) features are **dropped in release 2.0.0**. 2.0.0 is already a breaking release (Mendix 10.24 minimum, React client widgets), so apps have to touch their model anyway.
 
 What is removed:
@@ -413,6 +415,34 @@ Version choice in §2/§3.3: browser 10.78.x, RN 8.39.0, Java 8.68.0. Without pe
 - ✅ Upgrade test 2.0.0 → 3.0.0: 0 errors, builds; old `userlib` jars stay behind (runtime evicts the old Sentry jar, `gson-2.8.5.jar` stays) → README step to delete them.
 - ✅ Final run on 26.11 `lw-3414c6bf`: 10/10 present, 9/9 absent. Evidence: `docs/e2e-results/release-3.0.0-26.11/`.
 - ⏳ Open: publishing (Marketplace / GitHub release) is done by the user. Possible follow-up: trim the widget mpk (build-time packages of `@sentry/react-native`).
+
+### Phase 10: Performance actions back (2.0.2 and 3.0.1)
+
+**Decisions (2026-12-18, user):**
+1. **Bring the 1.4 performance actions back, in 2.0.2 (branch `release/2.0.x`) and 3.0.1 (`migration/10.24`).**
+   - Reason (user): "When inspecting one of the projects this module must be present, I do see that the performance actions are still required."
+   - Consequences: same names, folders, parameters and toolbox captions as 1.4 (reference: commit `08ae23f`), so existing calls resolve again without model changes. `RuntimeConfiguration.TracesSampleRate` comes back as a new column: the 1.x value was dropped by the 2.0.0 upgrade and must be entered again. Reverses §1.1. Benefit: apps on 1.x can upgrade to 2.0.2/3.0.1 without rewriting their monitoring.
+2. **Test against Sentry servers that store transactions: both 23.5.2 and 26.11 feature-complete.**
+   - Reason (user): "use the feature-complete set for both versions, so we will have a reliable test."
+   - Consequences: 26.11 reinstalled with `COMPOSE_PROFILES=feature-complete` (`install-26.sh`, `PROFILE`, default now feature-complete; data kept). 23.5.2 starts with all services (`up-full.sh`, used by `start-sentry.cmd`; `up-trimmed.sh` stays as the light option). More memory: 26.11 uses about 13 of the 15 GB WSL memory; still one instance at a time. Benefit: transactions are proven stored (API + screenshots), not just sent.
+3. **No access to the real consumer project; prove compatibility within this test project.**
+   - Reason (user): "I can't hand over the real project, we have to do with this."
+   - Consequences: the stand-in is the 1.4 app itself (`08ae23f`, it calls all performance actions), converted 9.21 → 9.24 → 10.24.1, with the module replaced by each release. Not covered: models that call the actions in ways the 1.4 test flows don't.
+
+**Implementation choices (agent, open for review):**
+- Java (`Runtime_*`): same code on both branches (Java SDK 4.3.0 and 8.69.0 both have `Sentry.startTransaction`/`startChild`/`finish(SpanStatus)`); stacks in `IContext.getData()` as in 1.4. A *Finish*/*Start Child* without a matching start logs a warning (1.4: `CoreException` / `EmptyStackException`).
+- JavaScript: registry on `globalThis` by id. 2.0.2 (SDK 7.52): `addTracingExtensions()` + `startTransaction`/`startChild`/`finish`. 3.0.1 (SDK 10): `startInactiveSpan({ parentSpan: null, forceTransaction: true })` for the transaction, `startInactiveSpan({ name: description, parentSpan })` for children, `end()`. No status on client transactions (`unknown`), as in 1.4.
+- `Sentry.Synchronization` gets execute rights for `Sentry.User`/`Sentry.Administrator` (1.4 had none; CE0106 once a page or nanoflow calls it).
+- 3.0.0 dropped `tracesSampleRate` from the Web/Native configuration JSON; 3.0.1 allows it again (InitWebSentryAPI, widget rebuilt as **3.0.1**). Found by the first 26.11 run. 2.0.x never filtered it; its widget stays 2.0.0.
+- Scripts: `tools/mdl/18-performance-actions.mdl` (module; per branch, JS bodies differ), `19-performance-test-harness.mdl` (MyFirstModule: Performance / Performance error / web Performance / native Performance), `20-release-2.0.2.mdl` / `20-release-3.0.1.mdl`.
+- e2e: `mendix-web.mjs configure --traces-sample-rate`, steps R5, R6, W11, N11; `e2e/sentry-transactions.mjs` with `e2e/expect/transactions-{web,native}.json`; `web-default-2.0.x.json` (without W10, a 3.0.0 button). `mendix-native.mjs` revokes the camera permission per run (QR scanner preview blocks `uiautomator`).
+
+**Phase 10 progress (2026-12-18):**
+- ✅ All four combinations verified (web + runtime, native, transactions, regression): 2.0.2 × 23.5.2 / 26.11, 3.0.1 × 23.5.2 / 26.11. Evidence: `docs/e2e-results/release-3.0.1-*` (this branch), `release-2.0.2-*` (branch `release/2.0.x`); matrix in [COMPATIBILITY.md](COMPATIBILITY.md).
+- ✅ Upgrade test, 1.4 app converted to 10.24.1 (module replaced by drop + import): 2.0.1 → 46 errors, 42 on the performance calls; **2.0.2 → 4, none on the performance calls**; 3.0.0 → 46 / 42; **3.0.1 → 4 / 0**. The 4 are Atlas Core layouts (2.0 prerequisite: Atlas 3).
+- ✅ Packages: `releases/Sentry-2.0.2.mpk` (branch `release/2.0.x`; 2.0.1 + 8 action files, `vendorlib` sentry 4.3.0 / gson 2.15.0) and `releases/Sentry-3.0.1.mpk` (3.0.0 + 8 action files, widget 3.0.1, `vendorlib/sentry-8.69.0.jar`).
+- ✅ Upgrade + build: fresh 10.24.1 app with 3.0.0 → 3.0.1: 0 errors after *Update all widgets* (`mxcli fix widgets`; `mx update-widgets` crashed), BUILD SUCCEEDED, deployed `sentry-8.69.0.jar` only. Fresh app with 2.0.0 → 2.0.2: 0 errors, BUILD SUCCEEDED; the 2.0.0 `userlib` jars (`sentry-4.3.0`, `gson-2.8.5`) stay behind, as documented for 2.0.1 (README: delete them).
+- ⏳ Open: publishing (GitHub on request, Marketplace by the user).
 
 ---
 

@@ -35,9 +35,10 @@ export async function InitWebSentryAPI(configuration) {
             ...JSON.parse(additionalConfig)
         };
     }
-    // Performance monitoring was removed in 2.0.0, and since SDK 8 `integrations` must be functions, which JSON
-    // can't express: drop such options from older configurations.
-    ["tracesSampleRate", "tracesSampler", "enableTracing", "profilesSampleRate", "integrations"].forEach(key => {
+    // "tracesSampleRate" is supported again (3.0.1, performance actions). Options JSON can't express (functions:
+    // tracesSampler, integrations), removed from the SDK (enableTracing, SDK 9) or needing an integration the module
+    // doesn't add (profilesSampleRate) are dropped from older configurations.
+    ["tracesSampler", "enableTracing", "profilesSampleRate", "integrations"].forEach(key => {
         if (key in sentryConfig) {
             console.warn("[Sentry] Ignoring unsupported configuration option: " + key);
             delete sentryConfig[key];

@@ -1,5 +1,5 @@
 @echo off
-rem Start local Sentry 26.11 (errors-only) in the sentry-test-26 WSL distro and keep the distro alive.
+rem Start local Sentry 26.11 (feature-complete) in the sentry-test-26 WSL distro and keep the distro alive.
 rem Stop 23.5.2 first (stop-sentry.cmd): the two instances never run at the same time.
 rem WSL stops an idle distro ~15 s after the last wsl.exe process exits (global .wslconfig
 rem [general] instanceIdleTimeout); Docker under systemd doesn't count. Instead of changing that

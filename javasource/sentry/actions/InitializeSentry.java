@@ -66,6 +66,10 @@ public class InitializeSentry extends UserAction<java.lang.Void>
 			if (config.getSampleRate() != null) {
 				options.setSampleRate(config.getSampleRate().doubleValue());
 			}
+			// Performance actions (Runtime_StartTransaction ...): transactions are only sent with a traces sample rate
+			if (config.getTracesSampleRate() != null) {
+				options.setTracesSampleRate(config.getTracesSampleRate().doubleValue());
+			}
 			
 			// Default tags on the options apply to every event. Sentry.setTag only sets them on the
 			// calling thread's scope, and log messages arrive on other threads.

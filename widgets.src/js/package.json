@@ -1,7 +1,7 @@
 {
   "name": "sentry",
   "widgetName": "Sentry",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Sentry",
   "copyright": "2020 Mendix Technology BV",
   "author": "Arjen Lammers",

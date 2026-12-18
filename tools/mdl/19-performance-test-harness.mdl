@@ -1,0 +1,89 @@
+mdl 1;
+-- Release 2.0.2 / 3.0.1: test harness for the performance actions (MyFirstModule only; not part of the module).
+-- Based on the 1.4 flows IVK_PerformanceTest/Error, IVK_WebPerformance, IVK_SynchPerformance (dropped in 2.0.0 by
+-- 01-remove-performance.mdl). CommunityCommons (Delay, ThrowException) is gone: own Sleep, and ThrowRuntimeException.
+-- Unique transaction names per trigger, so sentry-transactions.mjs can match them (e2e/expect/transactions-*.json).
+
+CREATE OR MODIFY JAVA ACTION MyFirstModule.Sleep FOLDER 'Web/RuntimeTests'(
+  milliseconds: Long NOT NULL
+) RETURNS Boolean
+AS $$
+Thread.sleep(milliseconds);
+return true;
+$$;
+
+-- R5: transaction with two children, all ok
+CREATE OR MODIFY MICROFLOW MyFirstModule.IVK_PerformanceTest ()
+FOLDER 'Web/RuntimeTests'
+BEGIN
+  CALL JAVA ACTION Sentry.Runtime_StartTransaction(name = 'E2E runtime transaction', op = 'e2e.runtime');
+  CALL JAVA ACTION Sentry.Runtime_StartChild(op = 'e2e.sleep', description = 'Sleep 300 ms');
+  $Slept = CALL JAVA ACTION MyFirstModule.Sleep(milliseconds = 300);
+  CALL JAVA ACTION Sentry.Runtime_FinishChild(didError = false);
+  CALL JAVA ACTION Sentry.Runtime_StartChild(op = 'e2e.db', description = 'Create object');
+  $NewEntity = CREATE MyFirstModule.Entity;
+  COMMIT $NewEntity;
+  CALL JAVA ACTION Sentry.Runtime_FinishChild(didError = false);
+  CALL JAVA ACTION Sentry.Runtime_FinishTransaction(didError = false);
+  RETURN;
+END;
+GRANT EXECUTE ON MICROFLOW MyFirstModule.IVK_PerformanceTest TO MyFirstModule.Administrator, MyFirstModule.User;
+
+-- R6: the child fails; error handler finishes child and transaction with didError = true (status internal_error)
+CREATE OR MODIFY MICROFLOW MyFirstModule.IVK_PerformanceError ()
+FOLDER 'Web/RuntimeTests'
+BEGIN
+  CALL JAVA ACTION Sentry.Runtime_StartTransaction(name = 'E2E runtime transaction error', op = 'e2e.runtime');
+  CALL JAVA ACTION Sentry.Runtime_StartChild(op = 'e2e.fail', description = 'Throw exception');
+  $Done = CALL JAVA ACTION MyFirstModule.ThrowRuntimeException(message = 'E2E performance error') ON ERROR WITHOUT ROLLBACK BEGIN
+    CALL JAVA ACTION Sentry.Runtime_FinishChild(didError = true);
+    CALL JAVA ACTION Sentry.Runtime_FinishTransaction(didError = true);
+    RETURN;
+  END ERROR;
+  CALL JAVA ACTION Sentry.Runtime_FinishChild(didError = false);
+  CALL JAVA ACTION Sentry.Runtime_FinishTransaction(didError = false);
+  RETURN;
+END;
+GRANT EXECUTE ON MICROFLOW MyFirstModule.IVK_PerformanceError TO MyFirstModule.Administrator, MyFirstModule.User;
+
+-- W11: client transaction with two children
+CREATE OR MODIFY NANOFLOW MyFirstModule.IVK_WebPerformance ()
+FOLDER 'Web/ClientTests'
+BEGIN
+  $Transaction = CALL JAVASCRIPT ACTION Sentry.StartTransaction(name = 'E2E web transaction', op = 'e2e.web');
+  $ChildId = CALL JAVASCRIPT ACTION Sentry.StartChild(transactionId = $Transaction, op = 'e2e.db', description = 'Create object');
+  $NewEntity = CREATE MyFirstModule.Entity;
+  COMMIT $NewEntity;
+  $ReturnValueName = CALL JAVASCRIPT ACTION Sentry.FinishChild(childId = $ChildId);
+  $ChildId2 = CALL JAVASCRIPT ACTION Sentry.StartChild(transactionId = $Transaction, op = 'e2e.retrieve', description = 'Retrieve objects');
+  RETRIEVE $EntityList FROM MyFirstModule.Entity;
+  $ReturnValueName = CALL JAVASCRIPT ACTION Sentry.FinishChild(childId = $ChildId2);
+  $ReturnValueName = CALL JAVASCRIPT ACTION Sentry.FinishTransaction(transactionId = $Transaction);
+  RETURN;
+END;
+GRANT EXECUTE ON NANOFLOW MyFirstModule.IVK_WebPerformance TO MyFirstModule.Administrator, MyFirstModule.User;
+
+-- N3: native, the module's example nanoflow (transaction 'Performance test', children sync + evaluate-users)
+CREATE OR MODIFY NANOFLOW MyFirstModule.IVK_SynchPerformance ()
+FOLDER 'Native'
+BEGIN
+  CALL NANOFLOW Sentry.Synchronization();
+  RETURN;
+END;
+GRANT EXECUTE ON NANOFLOW MyFirstModule.IVK_SynchPerformance TO MyFirstModule.Administrator, MyFirstModule.User;
+
+ALTER PAGE MyFirstModule.Home_Web {
+  INSERT AFTER btnThrowRuntimeError {
+    ACTIONBUTTON btnRuntimePerformance (Caption: 'Performance', Action: CALL MICROFLOW MyFirstModule.IVK_PerformanceTest)
+    ACTIONBUTTON btnRuntimePerformanceError (Caption: 'Performance error', Action: CALL MICROFLOW MyFirstModule.IVK_PerformanceError)
+  };
+  INSERT AFTER btnFlush {
+    ACTIONBUTTON btnWebPerformance (Caption: 'Performance', Action: CALL NANOFLOW MyFirstModule.IVK_WebPerformance)
+  };
+};
+
+ALTER PAGE MyFirstModule.Home_Native {
+  INSERT AFTER btnCaptureMessage {
+    ACTIONBUTTON btnSynchPerformance (Caption: 'Performance', Action: CALL NANOFLOW MyFirstModule.IVK_SynchPerformance)
+  };
+};

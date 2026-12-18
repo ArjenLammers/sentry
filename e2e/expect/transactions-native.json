@@ -1,0 +1,15 @@
+{
+ "description": "Performance actions (2.0.2/3.0.1), Home_Native: N11 runs the module's example nanoflow Sentry.Synchronization.",
+ "transactions": [
+  {
+   "project": "mendix-native",
+   "name": "Performance test",
+   "op": "perf-test",
+   "status": null,
+   "spans": [
+    { "op": "sync", "description": "Synchronize everything" },
+    { "op": "evaluate-users", "description": "Evaluate users" }
+   ]
+  }
+ ]
+}

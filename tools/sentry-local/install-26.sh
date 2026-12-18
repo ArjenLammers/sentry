@@ -1,11 +1,14 @@
 #!/bin/bash
-# Fresh install of self-hosted Sentry 26.11.0 with the errors-only profile (run as user sentry in the
+# Install (or re-install with another profile) of self-hosted Sentry 26.11.0, profile feature-complete by default (run as user sentry in the
 # sentry-test-26 distro; see README). It must NOT share a Docker daemon with 23.5.2: self-hosted uses fixed,
 # global volume names (sentry-postgres, sentry-data, ...) and its install would migrate 23.5.2's database.
 #   - checkout:      ~/sentry-26.11
 #   - port:          9200 (23.5.2 uses 9100; port 9000 is taken by a local proxy on this PC)
 set -e
 VERSION=${VERSION:-26.11.0}
+# feature-complete: transactions/spans are stored (needed to verify the performance actions, 2.0.2/3.0.1).
+# errors-only: lighter, was used up to 3.0.0. Re-running with another PROFILE keeps the data.
+PROFILE=${PROFILE:-feature-complete}
 DIR=~/sentry-26.11
 
 other_install=no
@@ -24,7 +27,7 @@ cd "$DIR"
 set_env() { # key value: replace or append in .env
   if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >> .env; fi
 }
-set_env COMPOSE_PROFILES errors-only
+set_env COMPOSE_PROFILES "$PROFILE"
 set_env SENTRY_BIND 9200
 grep -E "^(COMPOSE_PROFILES|COMPOSE_PROJECT_NAME|SENTRY_BIND|SENTRY_IMAGE)=" .env
 # Sentry 24+ checks the Origin of browser logins (Django 4); without this the UI login fails with a 403.

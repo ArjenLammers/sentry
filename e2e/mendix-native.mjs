@@ -75,6 +75,9 @@ if (args.apk) { console.log("installing", args.apk); adb("install", "-r", args.a
 adb("logcat", "-c");
 adb("shell", "am", "force-stop", pkg);
 adb("shell", "pm", "clear", pkg); // fresh state per run (offline database, last runtime URL)
+// no camera: with the permission granted (e.g. right after an install) the QR scanner preview animates
+// constantly, and uiautomator dump then fails ("could not get idle state")
+try { adb("shell", "pm", "revoke", pkg, "android.permission.CAMERA"); } catch (e) { /* not granted */ }
 for (const perm of ["CAMERA", "POST_NOTIFICATIONS"]) { try { adb("shell", "pm", "grant", pkg, `android.permission.${perm}`); } catch { /* not requested by this build */ } }
 adb("shell", "monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1");
 
@@ -96,6 +99,8 @@ await step("run-tag", `Set run tag e2e.run=${run}`, async () => {
 });
 await step("N3", "Native: Create log messages", async () => { await tap("Create log messages"); });
 await step("N10", "Native: Capture message (Sentry.CaptureMessage)", async () => { const n = await scrollTo("Capture message"); adb("shell", "input", "tap", String(n.x), String(n.y)); });
+// performance actions (2.0.2/3.0.1): Sentry.Synchronization, transaction "Performance test"
+await step("N11", "Native: Performance (Sentry.Synchronization)", async () => { const n = await scrollTo("Performance"); adb("shell", "input", "tap", String(n.x), String(n.y)); await sleep(3000); });
 await step("N7", "Native: Flush", async () => { const n = await scrollTo("Flush"); adb("shell", "input", "tap", String(n.x), String(n.y)); });
 await step("N2", "Native: Crash", async () => { const n = await scrollTo("Crash"); adb("shell", "input", "tap", String(n.x), String(n.y)); });
 await sleep(5000);

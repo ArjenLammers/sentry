@@ -1,0 +1,34 @@
+{
+ "description": "Performance actions (2.0.2/3.0.1), Home_Web: runtime R5 + R6 (Runtime_* Java actions), web W11 (JavaScript actions). Client transactions get no explicit status (as in 1.4), so it isn't checked.",
+ "transactions": [
+  {
+   "project": "mendix-runtime",
+   "name": "E2E runtime transaction",
+   "op": "e2e.runtime",
+   "status": "ok",
+   "spans": [
+    { "op": "e2e.sleep", "description": "Sleep 300 ms", "status": "ok" },
+    { "op": "e2e.db", "description": "Create object", "status": "ok" }
+   ]
+  },
+  {
+   "project": "mendix-runtime",
+   "name": "E2E runtime transaction error",
+   "op": "e2e.runtime",
+   "status": "internal_error",
+   "spans": [
+    { "op": "e2e.fail", "description": "Throw exception", "status": "internal_error" }
+   ]
+  },
+  {
+   "project": "mendix-web",
+   "name": "E2E web transaction",
+   "op": "e2e.web",
+   "status": null,
+   "spans": [
+    { "op": "e2e.db", "description": "Create object" },
+    { "op": "e2e.retrieve", "description": "Retrieve objects" }
+   ]
+  }
+ ]
+}

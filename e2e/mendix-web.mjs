@@ -2,7 +2,7 @@
 // Drive MyFirstModule.Home_Web: configure Sentry and/or run the web + runtime test triggers for one e2e run.
 //
 //   node mendix-web.mjs configure --setup <setup.json> [--app http://127.0.0.1:8080] [--environment e2e]
-//                                 [--log-level Warning] [--runtime-log-level Info]
+//                                 [--log-level Warning] [--runtime-log-level Info] [--traces-sample-rate 1.0]
 //   node mendix-web.mjs run --run <e2e.run id> [--app ...] [--out <dir>] [--headed]
 //
 // setup.json is written by tools/sentry-local/setup-sentry.sh ({projects: {"mendix-runtime": {dsn}, "mendix-web": {dsn}}}).
@@ -12,6 +12,8 @@
 //            --log-level sets the log level threshold of all three (caption: Trace, Debug, Info, Warning, Error,
 //            Critical); --runtime-log-level overrides it for the runtime. Without them the thresholds stay as they are.
 //            The runtime part only takes effect after an app restart (Sentry.AfterStartup).
+//            --traces-sample-rate (2.0.2/3.0.1, performance actions) sets the runtime Traces sample rate and
+//            "tracesSampleRate" in the Web and Native configuration JSON (other keys of that JSON are kept).
 // run:       sets tag e2e.run=<run> (web + runtime), then clicks every test button.
 //            Output (default e2e/reports/<timestamp>_trigger_<run>/): a screenshot per step, console.log,
 //            steps.json. This is the "trigger" evidence; sentry-evidence.mjs collects what Sentry stored.
@@ -60,6 +62,16 @@ const combo = async (name, caption) => {
   const shown = await page.locator(`.mx-name-${name}:visible input`).first().inputValue().catch(() => "");
   if (shown && shown !== caption) throw new Error(`${name} shows "${shown}", expected "${caption}"`);
 };
+const tracesSampleRate = args["traces-sample-rate"] !== undefined ? Number(args["traces-sample-rate"]) : null;
+// Web/Native configuration JSON (textarea): set "tracesSampleRate", keep the other keys
+const tracesJson = async (name) => {
+  const area = page.locator(`.mx-name-${name} textarea:visible`).first();
+  let json = {};
+  try { json = JSON.parse((await area.inputValue()) || "{}"); } catch (e) { throw new Error(`${name}: configuration is not valid JSON`); }
+  json.tracesSampleRate = tracesSampleRate;
+  await area.fill(JSON.stringify(json, null, 1));
+  await area.press("Tab");
+};
 const levelCaption = (l) => l && String(l).charAt(0).toUpperCase() + String(l).slice(1).toLowerCase();
 const webLevel = levelCaption(args["log-level"]);
 const runtimeLevel = levelCaption(args["runtime-log-level"] || args["log-level"]);
@@ -86,6 +98,7 @@ if (mode === "configure") {
   await radio("radioButtons2", "true");
   if (runtimeLevel) await combo("cbRuntimeLogLevel", runtimeLevel);
   await text("textBox2", args.environment || "e2e");
+  if (tracesSampleRate !== null) await text("textBox4", tracesSampleRate);
   await page.locator(".mx-name-actionButton1:visible").first().click();
   await sleep(1500);
   const dialogs = await dismissDialogs();
@@ -93,6 +106,7 @@ if (mode === "configure") {
   await radio("radioButtons6", "true");
   await text("textBox6", dsn("mendix-web"));
   if (webLevel) await combo("cbWebLogLevel", webLevel);
+  if (tracesSampleRate !== null) await tracesJson("textArea2");
   await page.locator(".mx-name-actionButton6").first().click();
   await sleep(1500);
   dialogs.push(...await dismissDialogs());
@@ -102,13 +116,14 @@ if (mode === "configure") {
   await radio("radioButtons5", "true");
   await text("textBox5", dsn("mendix-native").replace(/@(localhost|127\.0\.0\.1)(?=[:/])/, `@${args["native-host"] || "10.0.2.2"}`));
   if (webLevel) await combo("cbNativeLogLevel", webLevel);
+  if (tracesSampleRate !== null) await tracesJson("textArea1");
   await page.locator(".mx-name-actionButton2:visible").first().click();
   await sleep(1500);
   dialogs.push(...await dismissDialogs());
   await browser.close();
   if (dialogs.length) console.log("dialogs:", dialogs);
   if (dialogs.some((d) => /error/i.test(d))) process.exit(1);
-  console.log(`Saved runtime + web + native configuration${webLevel || runtimeLevel ? ` (log level runtime ${runtimeLevel || "unchanged"}, web/native ${webLevel || "unchanged"})` : ""}. Restart the app for the runtime part (mxcli run restart).`);
+  console.log(`Saved runtime + web + native configuration${webLevel || runtimeLevel ? ` (log level runtime ${runtimeLevel || "unchanged"}, web/native ${webLevel || "unchanged"})` : ""}${tracesSampleRate !== null ? ` (traces sample rate ${tracesSampleRate})` : ""}. Restart the app for the runtime part (mxcli run restart).`);
   process.exit(0);
 }
 
@@ -135,10 +150,14 @@ await step("init", "Home_Web loaded (web SDK init via Events widget)", async () 
 await step("run-tag", `Set run tag e2e.run=${run}`, async () => { await text("tbRunId", run); await click("btnSetRunTag"); });
 await step("R2", "Runtime: Generate log messages", async () => { await tab("Runtime tests"); await click("actionButton1"); });
 await step("R3", "Runtime: Throw error", async () => { await click("btnThrowRuntimeError"); });
+// performance actions (2.0.2/3.0.1); a module without them has no such buttons, the step then fails and the run goes on
+await step("R5", "Runtime: Performance (transaction + 2 children)", async () => { await click("btnRuntimePerformance"); });
+await step("R6", "Runtime: Performance error (didError = true)", async () => { await click("btnRuntimePerformanceError"); });
 await step("W4", "Web: Add breadcrumb", async () => { await tab("Web tests"); await click("btnAddBreadcrumb"); });
 await step("W2", "Web: Create log messages", async () => { await click("actionButton4"); });
 await step("W9", "Web: Capture message (Sentry.CaptureMessage)", async () => { await click("btnCaptureMessage"); });
 await step("W10", "Web: Log via mx.logger (JS trace … JS critical)", async () => { await click("btnMxLoggerLogs"); });
+await step("W11", "Web: Performance (transaction + 2 children)", async () => { await click("btnWebPerformance"); });
 await step("W3", "Web: Crash", async () => { await click("btnCrash"); });
 await step("W8", "Web: Flush", async () => { await click("btnFlush"); });
 await sleep(3000); // let the SDK transport finish

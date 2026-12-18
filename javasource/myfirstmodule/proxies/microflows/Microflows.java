@@ -44,6 +44,26 @@ public final class Microflows
 	{
 		iVK_LogMessagesBuilder().execute(context);
 	}
+	public static com.mendix.core.actionmanagement.MicroflowCallBuilder iVK_PerformanceErrorBuilder()
+	{
+		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("MyFirstModule.IVK_PerformanceError");
+		return builder;
+	}
+
+	public static void iVK_PerformanceError(IContext context)
+	{
+		iVK_PerformanceErrorBuilder().execute(context);
+	}
+	public static com.mendix.core.actionmanagement.MicroflowCallBuilder iVK_PerformanceTestBuilder()
+	{
+		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("MyFirstModule.IVK_PerformanceTest");
+		return builder;
+	}
+
+	public static void iVK_PerformanceTest(IContext context)
+	{
+		iVK_PerformanceTestBuilder().execute(context);
+	}
 	public static com.mendix.core.actionmanagement.MicroflowCallBuilder iVK_ThrowRuntimeErrorBuilder()
 	{
 		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("MyFirstModule.IVK_ThrowRuntimeError");
